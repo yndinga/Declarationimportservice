@@ -23,7 +23,7 @@ public class GetDossierByNoQueryHandler : IQueryHandler<GetDossierByNoQuery, Dos
 
     public async Task<DossierDto> Handle(GetDossierByNoQuery query, CancellationToken cancellationToken)
     {
-        var dossier = await _repository.GetByNoAsync(query.NoDossier);
+        var dossier = await _repository.GetByNoAsync(query.NoDossier, true);
         if (dossier == null)
             throw new NotFoundException("Dossier", query.NoDossier);
 

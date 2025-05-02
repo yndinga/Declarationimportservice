@@ -24,7 +24,7 @@ public class GetAllDossiersQueryHandler : IQueryHandler<GetAllDossiersQuery, IEn
 
     public async Task<IEnumerable<DossierDto>> Handle(GetAllDossiersQuery query, CancellationToken cancellationToken)
     {
-        var dossiers = await _repository.GetAllAsync();
+        var dossiers = await _repository.GetAllAsync(false);
         return _mapper.Map<IEnumerable<DossierDto>>(dossiers);
     }
 } 

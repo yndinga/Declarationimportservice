@@ -1,35 +1,10 @@
 using MediatR;
-using GuotDossierImportation.Application.Common.Exceptions;
 using GuotDossierImportation.Application.DTOs;
-using GuotDossierImportation.Domain.Interfaces;
-using AutoMapper;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace GuotDossierImportation.Application.Queries;
-
-public record GetCommandeByIdQuery(Guid Id) : IRequest<CommandeDetailDto>;
-
-public class GetCommandeByIdQueryHandler : IRequestHandler<GetCommandeByIdQuery, CommandeDetailDto>
+namespace GuotDossierImportation.Application.Queries
 {
-    private readonly ICommandeRepository _commandeRepository;
-    private readonly IMapper _mapper;
-
-    public GetCommandeByIdQueryHandler(ICommandeRepository commandeRepository, IMapper mapper)
+    public class GetCommandeByIdQuery : IRequest<CommandeDto>
     {
-        _commandeRepository = commandeRepository;
-        _mapper = mapper;
-    }
-
-    public async Task<CommandeDetailDto> Handle(GetCommandeByIdQuery request, CancellationToken cancellationToken)
-    {
-        var commande = await _commandeRepository.GetByIdWithDetailsAsync(request.Id);
-        if (commande == null)
-        {
-            throw new NotFoundException(nameof(commande), request.Id);
-        }
-
-        return _mapper.Map<CommandeDetailDto>(commande);
+        public Guid Id { get; set; }
     }
 } 

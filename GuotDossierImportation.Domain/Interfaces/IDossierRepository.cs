@@ -7,9 +7,9 @@ namespace GuotDossierImportation.Domain.Interfaces
 {
     public interface IDossierRepository
     {
-        Task<Dossier?> GetByIdAsync(Guid id);
-        Task<Dossier> GetByNoAsync(string noDossier);
-        Task<IEnumerable<Dossier>> GetAllAsync();
+        Task<Dossier?> GetByIdAsync(Guid id, bool includeDetails = false);
+        Task<Dossier> GetByNoAsync(string noDossier, bool includeDetails = false);
+        Task<IEnumerable<Dossier>> GetAllAsync(bool includeDetails = false);
         Task<Dossier> AddAsync(Dossier dossier);
         Task UpdateAsync(Dossier dossier);
         Task DeleteAsync(Guid id);

@@ -67,19 +67,19 @@ public class DossierService : IDossierService
 
     public async Task<DossierDto> GetDossierByIdAsync(Guid id)
     {
-        var dossier = await _repository.GetByIdAsync(id);
+        var dossier = await _repository.GetByIdAsync(id, true);
         return _mapper.Map<DossierDto>(dossier);
     }
 
     public async Task<DossierDto> GetDossierByNumeroAsync(string noDossier)
     {
-        var dossier = await _repository.GetByNoAsync(noDossier);
+        var dossier = await _repository.GetByNoAsync(noDossier, true);
         return _mapper.Map<DossierDto>(dossier);
     }
 
     public async Task<IEnumerable<DossierDto>> GetAllDossiersAsync()
     {
-        var dossiers = await _repository.GetAllAsync();
+        var dossiers = await _repository.GetAllAsync(false);
         return _mapper.Map<IEnumerable<DossierDto>>(dossiers);
     }
 

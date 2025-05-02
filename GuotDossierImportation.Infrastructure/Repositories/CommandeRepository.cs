@@ -20,7 +20,6 @@ public class CommandeRepository : ICommandeRepository
     private static IQueryable<Commande> IncludeAllTransports(IQueryable<Commande> query)
     {
         return query
-            .Include(c => c.LignesCommandes)
             .Include(c => c.Maritime)
             .Include(c => c.Aerien)
             .Include(c => c.Routier)
@@ -28,9 +27,23 @@ public class CommandeRepository : ICommandeRepository
             .AsSplitQuery();
     }
 
+    private static IQueryable<Commande> IncludeLignesCommandes(IQueryable<Commande> query)
+    {
+        return query
+            .Include(c => c.LignesCommandes)
+            .AsSplitQuery();
+    }
+
     public async Task<Commande> GetByIdAsync(Guid id)
     {
         return await IncludeAllTransports(_context.Commandes)
+            .FirstOrDefaultAsync(c => c.ID == id);
+    }
+
+    public async Task<Commande> GetByIdWithDetailsAsync(Guid id)
+    {
+        return await IncludeAllTransports(_context.Commandes)
+            .Include(c => c.LignesCommandes)
             .FirstOrDefaultAsync(c => c.ID == id);
     }
 
@@ -76,68 +89,6 @@ public class CommandeRepository : ICommandeRepository
         }
     }
 
-    public async Task<Commande> GetByIdWithDetailsAsync(Guid id)
-    {
-        Console.WriteLine($"Chargement de la commande avec l'ID : {id}");
-        var commande = await IncludeAllTransports(_context.Commandes)
-            .FirstOrDefaultAsync(c => c.ID == id);
-
-        if (commande != null)
-        {
-            Console.WriteLine($"Commande trouvée. Vérification des relations :");
-            Console.WriteLine($"- LignesCommandes : {commande.LignesCommandes?.Count ?? 0} lignes");
-            
-            if (commande.Maritime != null)
-            {
-                Console.WriteLine($"- Maritime : chargé");
-                Console.WriteLine($"  - PortEmbarquement : {commande.Maritime.PortEmbarquement}");
-                Console.WriteLine($"  - PortDebarquement : {commande.Maritime.PortDebarquement}");
-            }
-            else
-            {
-                Console.WriteLine("- Maritime : non chargé");
-            }
-
-            if (commande.Aerien != null)
-            {
-                Console.WriteLine($"- Aérien : chargé");
-                Console.WriteLine($"  - AeroportEmbarquement : {commande.Aerien.AeroportEmbarquement}");
-                Console.WriteLine($"  - AeroportDebarquement : {commande.Aerien.AeroportDebarquement}");
-            }
-            else
-            {
-                Console.WriteLine("- Aérien : non chargé");
-            }
-
-            if (commande.Routier != null)
-            {
-                Console.WriteLine($"- Routier : chargé");
-                Console.WriteLine($"  - RouteNationale : {commande.Routier.RouteNationale}");
-            }
-            else
-            {
-                Console.WriteLine("- Routier : non chargé");
-            }
-
-            if (commande.Fluvial != null)
-            {
-                Console.WriteLine($"- Fluvial : chargé");
-                Console.WriteLine($"  - FleuveEmbarquement : {commande.Fluvial.FleuveEmbarquement}");
-                Console.WriteLine($"  - FleuveDebarquement : {commande.Fluvial.FleuveDebarquement}");
-            }
-            else
-            {
-                Console.WriteLine("- Fluvial : non chargé");
-            }
-        }
-        else
-        {
-            Console.WriteLine($"Aucune commande trouvée avec l'ID : {id}");
-        }
-
-        return commande;
-    }
-
     public async Task<IEnumerable<Commande>> GetByDossierIdAsync(Guid dossierId)
     {
         return await IncludeAllTransports(_context.Commandes)
@@ -147,7 +98,7 @@ public class CommandeRepository : ICommandeRepository
 
     public async Task<Commande> GetByNoCommandeAsync(string noCommande)
     {
-        return await _context.Commandes
+        return await IncludeAllTransports(_context.Commandes)
             .Include(c => c.LignesCommandes)
             .FirstOrDefaultAsync(c => c.NoFacture == noCommande);
     }
@@ -265,6 +216,7 @@ public class CommandeRepository : ICommandeRepository
     public async Task<Commande> GetByDossierAsync(Guid dossierId)
     {
         return await IncludeAllTransports(_context.Commandes)
+            .Include(c => c.LignesCommandes)
             .FirstOrDefaultAsync(c => c.DossierId == dossierId);
     }
 

@@ -22,7 +22,7 @@ namespace GuotDossierImportation.Application.Queries
 
         public async Task<DossierDto> Handle(GetDossierByIdQuery request, CancellationToken cancellationToken)
         {
-            var dossier = await _repository.GetByIdAsync(request.Id);
+            var dossier = await _repository.GetByIdAsync(request.Id, true);
             if (dossier == null)
                 return null;
 

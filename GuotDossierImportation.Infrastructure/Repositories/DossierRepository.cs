@@ -17,24 +17,30 @@ public class DossierRepository : IDossierRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public async Task<Dossier?> GetByIdAsync(Guid id)
+    public async Task<Dossier?> GetByIdAsync(Guid id, bool includeDetails = false)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("L'ID ne peut pas être vide", nameof(id));
 
-        var dossier = await _context.Dossiers
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.LignesCommandes)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Maritime)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Aerien)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Routier)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Fluvial)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(d => d.ID == id);
+        var query = _context.Dossiers.AsQueryable();
+
+        if (includeDetails)
+        {
+            query = query
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.LignesCommandes)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Maritime)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Aerien)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Routier)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Fluvial)
+                .AsSplitQuery();
+        }
+
+        var dossier = await query.FirstOrDefaultAsync(d => d.ID == id);
 
         if (dossier == null)
         {
@@ -44,7 +50,7 @@ public class DossierRepository : IDossierRepository
         return dossier;
     }
 
-    public async Task<Dossier> GetByNoAsync(string noDossier)
+    public async Task<Dossier> GetByNoAsync(string noDossier, bool includeDetails = false)
     {
         if (string.IsNullOrWhiteSpace(noDossier))
             throw new ArgumentException("Le numéro de dossier ne peut pas être vide", nameof(noDossier));
@@ -52,19 +58,25 @@ public class DossierRepository : IDossierRepository
         // Nettoyer le numéro de dossier pour éviter les injections
         var cleanNoDossier = noDossier.Trim().ToUpper();
         
-        var dossier = await _context.Dossiers
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.LignesCommandes)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Maritime)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Aerien)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Routier)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Fluvial)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(d => d.NoDossier == cleanNoDossier);
+        var query = _context.Dossiers.AsQueryable();
+
+        if (includeDetails)
+        {
+            query = query
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.LignesCommandes)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Maritime)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Aerien)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Routier)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Fluvial)
+                .AsSplitQuery();
+        }
+
+        var dossier = await query.FirstOrDefaultAsync(d => d.NoDossier == cleanNoDossier);
 
         if (dossier == null)
         {
@@ -74,21 +86,27 @@ public class DossierRepository : IDossierRepository
         return dossier;
     }
 
-    public async Task<IEnumerable<Dossier>> GetAllAsync()
+    public async Task<IEnumerable<Dossier>> GetAllAsync(bool includeDetails = false)
     {
-        return await _context.Dossiers
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.LignesCommandes)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Maritime)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Aerien)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Routier)
-            .Include(d => d.Commandes)
-                .ThenInclude(c => c.Fluvial)
-            .AsSplitQuery()
-            .ToListAsync();
+        var query = _context.Dossiers.AsQueryable();
+
+        if (includeDetails)
+        {
+            query = query
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.LignesCommandes)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Maritime)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Aerien)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Routier)
+                .Include(d => d.Commandes)
+                    .ThenInclude(c => c.Fluvial)
+                .AsSplitQuery();
+        }
+
+        return await query.ToListAsync();
     }
 
     public async Task<Dossier> AddAsync(Dossier dossier)
