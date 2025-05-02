@@ -37,6 +37,14 @@ public class MappingProfile : Profile
         CreateMap<LignesCommande, LignesCommandeDto>();
         CreateMap<LignesCommandeDto, LignesCommande>();
         CreateMap<CreateLignesCommandeDto, CreateLignesCommandeCommand>();
+        CreateMap<CreateLignesCommandeCommand, LignesCommande>()
+            .ForMember(dest => dest.ID, opt => opt.Ignore())
+            .ForMember(dest => dest.NoLigne, opt => opt.Ignore())
+            .ForMember(dest => dest.Commande, opt => opt.Ignore())
+            .ForMember(dest => dest.CreerLe, opt => opt.MapFrom(src => DateTime.Now))
+            .ForMember(dest => dest.ModifierLe, opt => opt.MapFrom(src => DateTime.Now))
+            .ForMember(dest => dest.CreerPar, opt => opt.MapFrom(src => "System"))
+            .ForMember(dest => dest.ModifierPar, opt => opt.MapFrom(src => "System"));
     }
 
     private void ConfigureTransportMappings()

@@ -9,7 +9,7 @@ namespace GuotDossierImportation.Application.Interfaces
     {
         Task<IEnumerable<LignesCommandeDto>> GetAllLigneCommandesAsync();
         Task<LignesCommandeDto> GetLigneCommandeByIdAsync(Guid id);
-        Task<LignesCommandeDto> CreateLigneCommandeAsync(LignesCommandeDto ligneDto);
+        Task<LignesCommandeDto> CreateLigneCommandeAsync(CreateLignesCommandeDto ligneDto);
         Task<LignesCommandeDto> UpdateLigneCommandeAsync(LignesCommandeDto ligneDto);
         Task DeleteLigneCommandeAsync(Guid id);
     }

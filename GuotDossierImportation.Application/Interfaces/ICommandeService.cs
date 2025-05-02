@@ -14,8 +14,4 @@ public interface ICommandeService
     Task DeleteCommandeAsync(Guid id);
     Task<CommandeDetailDto> GetCommandeByDossierAsync(Guid dossierId);
     Task<CommandeDetailDto> GetByNoCommandeAsync(string noCommande);
-    Task<LignesCommandeDto> GetLigneCommandeByIdAsync(Guid id);
-    Task<LignesCommandeDto> CreateLigneCommandeAsync(CreateLignesCommandeDto ligneCommandeDto);
-    Task<LignesCommandeDto> UpdateLigneCommandeAsync(LignesCommandeDto ligneCommandeDto);
-    Task DeleteLigneCommandeAsync(Guid id);
 }

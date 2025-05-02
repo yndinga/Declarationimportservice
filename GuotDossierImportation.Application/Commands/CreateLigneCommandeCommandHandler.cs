@@ -32,26 +32,39 @@ public class CreateLignesCommandeCommandHandler : ICommandHandler<CreateLignesCo
         using var transaction = await _repository.BeginTransactionAsync();
         try
         {
+            _logger.LogInformation("Début de la création de la ligne de commande pour la commande {CommandeId}", command.CommandeId);
+
             var commande = await _repository.GetByIdWithDetailsAsync(command.CommandeId);
             if (commande == null)
+            {
+                _logger.LogError("Commande non trouvée avec l'ID {CommandeId}", command.CommandeId);
                 throw new NotFoundException("Commande", command.CommandeId);
+            }
 
-            // Calculer le prochain numéro de ligne
-            var nextNoLigne = commande.LignesCommandes.Any() 
-                ? commande.LignesCommandes.Max(l => l.NoLigne) + 1 
-                : 1;
+            // Compter le nombre de lignes existantes pour cette commande
+            var nombreLignesExistantes = commande.LignesCommandes.Count;
+            _logger.LogInformation("Nombre de lignes existantes pour la commande {CommandeId} : {Count}", command.CommandeId, nombreLignesExistantes);
+
+            // Le NoLigne sera le nombre de lignes existantes + 1
+            var nextNoLigne = nombreLignesExistantes + 1;
+            _logger.LogInformation("Nouveau numéro de ligne : {NoLigne}", nextNoLigne);
 
             var ligneCommande = _mapper.Map<LignesCommande>(command);
             ligneCommande.NoLigne = nextNoLigne;
             
             await _repository.AddLigneCommandeAsync(ligneCommande);
             await _repository.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            _logger.LogInformation("Ligne de commande créée avec succès. ID : {LigneId}, NoLigne : {NoLigne}", 
+                ligneCommande.ID, ligneCommande.NoLigne);
 
             return ligneCommande.ID;
         }
-        catch
+        catch (Exception ex)
         {
-            await _repository.SaveChangesAsync();
+            _logger.LogError(ex, "Erreur lors de la création de la ligne de commande");
+            await transaction.RollbackAsync();
             throw;
         }
     }

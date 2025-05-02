@@ -26,7 +26,7 @@ namespace GuotDossierImportation.API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<LignesCommandeDto>> CreateLigneCommande(LignesCommandeDto ligneDto)
+        public async Task<ActionResult<LignesCommandeDto>> CreateLigneCommande(CreateLignesCommandeDto ligneDto)
         {
             var createdLigne = await _ligneService.CreateLigneCommandeAsync(ligneDto);
             return CreatedAtAction(nameof(GetLigneCommande), new { id = createdLigne.ID }, createdLigne);

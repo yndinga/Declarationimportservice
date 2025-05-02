@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Threading;
 using MediatR;
+using System.Linq;
 
 namespace GuotDossierImportation.Application.Services; 
 public class CommandeService : ICommandeService
@@ -116,30 +117,5 @@ public class CommandeService : ICommandeService
             throw new NotFoundException($"Commande non trouvée avec le numéro : {noCommande}");
         }
         return _mapper.Map<CommandeDetailDto>(commande);
-    }
-
-    public async Task<LignesCommandeDto> GetLigneCommandeByIdAsync(Guid id)
-    {
-        var ligneCommande = await _repository.GetLigneCommandeByIdAsync(id);
-        return _mapper.Map<LignesCommandeDto>(ligneCommande);
-    }
-
-    public async Task<LignesCommandeDto> CreateLigneCommandeAsync(CreateLignesCommandeDto ligneCommandeDto)
-    {
-        var ligneCommande = _mapper.Map<LignesCommande>(ligneCommandeDto);
-        await _repository.AddLigneCommandeAsync(ligneCommande);
-        return _mapper.Map<LignesCommandeDto>(ligneCommande);
-    }
-
-    public async Task<LignesCommandeDto> UpdateLigneCommandeAsync(LignesCommandeDto ligneCommandeDto)
-    {
-        var ligneCommande = _mapper.Map<LignesCommande>(ligneCommandeDto);
-        await _repository.UpdateLigneCommandeAsync(ligneCommande);
-        return ligneCommandeDto;
-    }
-
-    public async Task DeleteLigneCommandeAsync(Guid id)
-    {
-        await _repository.DeleteLigneCommandeAsync(id);
     }
 }
