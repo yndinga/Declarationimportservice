@@ -15,17 +15,20 @@ using System.Linq;
 public class CreateLignesCommandeCommandHandler : ICommandHandler<CreateLignesCommandeCommand, Guid>
 {
     private readonly ICommandeRepository _repository;
+    private readonly IDossierRepository _dossierRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<CreateLignesCommandeCommandHandler> _logger;
     private readonly ICurrencyConversionService _currencyService;
 
     public CreateLignesCommandeCommandHandler(
         ICommandeRepository repository,
+        IDossierRepository dossierRepository,
         IMapper mapper,
         ILogger<CreateLignesCommandeCommandHandler> logger,
         ICurrencyConversionService currencyService)
     {
         _repository = repository;
+        _dossierRepository = dossierRepository;
         _mapper = mapper;
         _logger = logger;
         _currencyService = currencyService;
@@ -42,6 +45,14 @@ public class CreateLignesCommandeCommandHandler : ICommandHandler<CreateLignesCo
             {
                 _logger.LogError("Commande non trouvée avec l'ID {CommandeId}", command.CommandeId);
                 throw new NotFoundException("Commande", command.CommandeId);
+            }
+
+            // Validation: Si le dossier est en état 79 (soumis), on ne peut plus ajouter de lignes
+            var dossier = await _dossierRepository.GetByIdAsync(commande.DossierId);
+            if (dossier != null && dossier.Etat == 79)
+            {
+                _logger.LogWarning("Dossier {DossierId} déjà soumis (état 79) - impossible d'ajouter des lignes", commande.DossierId);
+                throw new InvalidOperationException("Ce dossier est déjà soumis. Impossible d'ajouter des lignes de commande.");
             }
 
             // Compter le nombre de lignes existantes pour cette commande
