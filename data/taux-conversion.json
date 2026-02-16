@@ -1,0 +1,144 @@
+{
+  "devises": [
+    {
+      "id": 1,
+      "code": "EUR",
+      "nom": "Euro",
+      "valideDe": "2009-03-26T12:03:51.600",
+      "actif": true
+    },
+    {
+      "id": 2,
+      "code": "USD",
+      "nom": "US dollar",
+      "valideDe": "2009-03-26T12:03:51.647",
+      "actif": true
+    },
+    {
+      "id": 231,
+      "code": "GBP",
+      "nom": "Livre sterling GB",
+      "valideDe": "2010-02-25T11:52:08.553",
+      "actif": true
+    },
+    {
+      "id": 256,
+      "code": "JPY",
+      "nom": "Yen Japonais",
+      "valideDe": "2010-02-25T11:52:08.820",
+      "actif": true
+    },
+    {
+      "id": 213,
+      "code": "CNY",
+      "nom": "Yuan Chinois",
+      "valideDe": "2010-02-25T11:52:08.350",
+      "actif": true
+    },
+    {
+      "id": 209,
+      "code": "CAD",
+      "nom": "Dollar Canadien",
+      "valideDe": "2010-02-25T11:52:08.303",
+      "actif": true
+    },
+    {
+      "id": 211,
+      "code": "CHF",
+      "nom": "Franc Suisse",
+      "valideDe": "2010-02-25T11:52:08.333",
+      "actif": true
+    },
+    {
+      "id": 190,
+      "code": "AUD",
+      "nom": "Dollar australien",
+      "valideDe": "2010-02-25T11:52:08.100",
+      "actif": true
+    },
+    {
+      "id": 355,
+      "code": "XOF",
+      "nom": "Franc CFA (BCEAO)",
+      "valideDe": "2015-07-07T17:26:06.160",
+      "actif": true
+    },
+    {
+      "id": 373,
+      "code": "XAF",
+      "nom": "Franc CFA (BEAC)",
+      "valideDe": "2015-07-07T17:26:06.147",
+      "actif": true
+    }
+  ],
+  "tauxDeChange": [
+    {
+      "id": 1,
+      "deviseId": 1,
+      "tauxDeChange": 655.957,
+      "valideDe": "2009-05-15T14:25:09.030"
+    },
+    {
+      "id": 924,
+      "deviseId": 2,
+      "tauxDeChange": 556.52,
+      "valideDe": "2020-10-29T20:06:15.313"
+    },
+    {
+      "id": 992,
+      "deviseId": 2,
+      "tauxDeChange": 539.46,
+      "valideDe": "2021-01-15T14:52:36.293"
+    },
+    {
+      "id": 949,
+      "deviseId": 231,
+      "tauxDeChange": 724.36,
+      "valideDe": "2021-01-15T13:32:55.003"
+    },
+    {
+      "id": 958,
+      "deviseId": 256,
+      "tauxDeChange": 5.20,
+      "valideDe": "2021-01-15T13:52:18.440"
+    },
+    {
+      "id": 941,
+      "deviseId": 213,
+      "tauxDeChange": 82.50,
+      "valideDe": "2021-01-15T12:49:21.620"
+    },
+    {
+      "id": 938,
+      "deviseId": 209,
+      "tauxDeChange": 421.32,
+      "valideDe": "2021-01-15T11:20:28.340"
+    },
+    {
+      "id": 940,
+      "deviseId": 211,
+      "tauxDeChange": 607.51,
+      "valideDe": "2021-01-15T12:48:20.523"
+    },
+    {
+      "id": 934,
+      "deviseId": 190,
+      "tauxDeChange": 405.38,
+      "valideDe": "2021-01-15T11:14:57.570"
+    },
+    {
+      "id": 927,
+      "deviseId": 355,
+      "tauxDeChange": 1.00,
+      "valideDe": "2020-10-29T20:12:16.397"
+    },
+    {
+      "id": 926,
+      "deviseId": 373,
+      "tauxDeChange": 1.00,
+      "valideDe": "2020-10-29T20:10:53.540"
+    }
+  ],
+  "commentaire": "Ce fichier simule les réponses des endpoints du microservice de gestion des taux de change. Structure conforme aux réponses API attendues (GET /api/devises et GET /api/taux-de-change). À remplacer par un appel HTTP réel au microservice lorsque celui-ci sera disponible."
+}
+

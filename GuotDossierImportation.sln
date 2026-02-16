@@ -3,13 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.9.34728.123
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuotDossierImportation.Domain", "GuotDossierImportation.Domain\GuotDossierImportation.Domain.csproj", "{0CDCFB33-510D-4D50-8EF2-954C0CBAF66A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeclarationImportationService.Domain", "DeclarationImportationService.Domain\DeclarationImportationService.Domain.csproj", "{0CDCFB33-510D-4D50-8EF2-954C0CBAF66A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuotDossierImportation.Application", "GuotDossierImportation.Application\GuotDossierImportation.Application.csproj", "{55E686EF-B292-47C9-9D97-EBD7CC3DC8CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeclarationImportationService.Application", "DeclarationImportationService.Application\DeclarationImportationService.Application.csproj", "{55E686EF-B292-47C9-9D97-EBD7CC3DC8CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuotDossierImportation.Infrastructure", "GuotDossierImportation.Infrastructure\GuotDossierImportation.Infrastructure.csproj", "{DB73980D-6658-4DE3-BFF3-384E18306913}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeclarationImportationService.Infrastructure", "DeclarationImportationService.Infrastructure\DeclarationImportationService.Infrastructure.csproj", "{DB73980D-6658-4DE3-BFF3-384E18306913}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuotDossierImportation.API", "GuotDossierImportation.API\GuotDossierImportation.API.csproj", "{A989C358-4348-4979-AFE5-EA21309762AE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeclarationImportationService.API", "DeclarationImportationService.API\DeclarationImportationService.API.csproj", "{A989C358-4348-4979-AFE5-EA21309762AE}"
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{81DDED9D-158B-E303-5F62-77A2896D2A5A}"
 EndProject

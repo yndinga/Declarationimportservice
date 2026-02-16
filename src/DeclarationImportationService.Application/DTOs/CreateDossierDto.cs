@@ -1,0 +1,28 @@
+namespace DeclarationImportationService.Application.DTOs; 
+using System;
+using System.ComponentModel.DataAnnotations;
+using DeclarationImportationService.Domain.Enums;
+
+public class CreateDossierDto
+{
+    // Transitaire
+    public Guid Transitaire { get; set; }
+    // Importateur
+    public string? ImportateurNom { get; set; }
+    public string? ImportateurAdresse { get; set; }
+    public string? ImportateurPays { get; set; }
+    public string? ImportateurNIU { get; set; }
+    public string? ImportateurCoordonnees { get; set; }
+    public string? ImportateurRaisonSociale { get; set; }
+    public string? ImportateurNoRC { get; set; }
+    public string? ImportateurNoCodeActivite { get; set; }
+    // Exportateur
+    public string? ExportateurNom { get; set; }
+    public string? ExportateurAdresse { get; set; }
+    public string? ExportateurPays { get; set; }
+    public string? ExportateurCoordonnees { get; set; }
+    public string? ExportateurRaisonSociale { get; set; }
+    public string? NotifierSMS { get; set; }
+    public string? Departement { get; set; }
+    public string? Module { get; set; }
+} 
