@@ -40,6 +40,13 @@ public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand,
                 throw new Exception("Dossier non trouvé");
             }
 
+            // Validation: Un dossier en état 79 (soumis) ne peut plus être soumis
+            if (dossier.Etat == 79)
+            {
+                _logger.LogWarning("Dossier {DossierId} déjà soumis (état 79)", command.DossierId);
+                throw new InvalidOperationException("Ce dossier est déjà soumis et ne peut plus être soumis.");
+            }
+
             // Validation: Le dossier doit avoir au moins une commande
             if (dossier.Commandes == null || !dossier.Commandes.Any())
             {
@@ -55,13 +62,11 @@ public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand,
                 throw new InvalidOperationException("Toutes les commandes doivent avoir au moins une ligne de commande pour soumettre le dossier");
             }
 
-            // Si le dossier a déjà un numéro, on met à jour l'état à 79 (soumis)
+            // Si le dossier a déjà un numéro, il est considéré comme soumis → rejet
             if (!string.IsNullOrEmpty(dossier.NoDossier))
             {
-                _logger.LogInformation("Le dossier {DossierId} a déjà un numéro: {NoDossier}", command.DossierId, dossier.NoDossier);
-                dossier.Etat = 79;
-                await _repository.UpdateAsync(dossier);
-                return dossier.NoDossier;
+                _logger.LogWarning("Dossier {DossierId} déjà soumis avec numéro: {NoDossier}", command.DossierId, dossier.NoDossier);
+                throw new InvalidOperationException($"Ce dossier est déjà soumis (numéro {dossier.NoDossier}) et ne peut plus être soumis.");
             }
 
             // Génération du numéro de dossier et mise à jour du statut

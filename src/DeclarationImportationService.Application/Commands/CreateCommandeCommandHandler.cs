@@ -64,11 +64,17 @@ public class CreateCommandeCommandHandler : ICommandHandler<CreateCommandeComman
         return await _repository.ExecuteInTransactionAsync(async () =>
         {
             Console.WriteLine("Début de la création de la commande...");
-            var dossier = await _dossierRepository.GetByIdAsync(command.DossierId);
+            var dossier = await _dossierRepository.GetByIdAsync(command.DossierId, includeDetails: true);
             if (dossier == null)
             {
                 Console.WriteLine($"Dossier non trouvé avec l'ID : {command.DossierId}");
                 throw new NotFoundException($"Le dossier avec l'ID {command.DossierId} n'a pas été trouvé", command.DossierId);
+            }
+
+            // Validation: Un dossier ne peut avoir qu'une seule commande
+            if (dossier.Commandes != null && dossier.Commandes.Any())
+            {
+                throw new ValidationException("Un dossier ne peut avoir qu'une seule commande. Ce dossier possède déjà une commande.");
             }
 
             Console.WriteLine($"Dossier trouvé avec l'ID : {dossier.ID}");

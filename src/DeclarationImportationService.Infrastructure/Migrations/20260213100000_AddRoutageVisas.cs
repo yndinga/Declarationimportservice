@@ -11,29 +11,28 @@ namespace DeclarationImportationService.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "RoutageVisas",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWSEQUENTIALID()"),
-                    CodeEtat = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Partenaire = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    PositionTarifaire = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    ValeurMin = table.Column<int>(type: "int", nullable: true),
-                    ValeurMax = table.Column<int>(type: "int", nullable: true),
-                    Actif = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_RoutageVisas", x => x.Id);
-                });
+            // Création conditionnelle : la table peut déjà exister (script CreateRoutageVisas.sql)
+            migrationBuilder.Sql(@"
+                IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'RoutageVisas')
+                BEGIN
+                    CREATE TABLE [RoutageVisas] (
+                        [Id] uniqueidentifier NOT NULL DEFAULT (NEWSEQUENTIALID()),
+                        [CodeEtat] nvarchar(50) NULL,
+                        [Partenaire] nvarchar(50) NULL,
+                        [PositionTarifaire] nvarchar(50) NULL,
+                        [ValeurMin] int NULL,
+                        [ValeurMax] int NULL,
+                        [Actif] bit NOT NULL,
+                        CONSTRAINT [PK_RoutageVisas] PRIMARY KEY ([Id])
+                    );
+                END
+            ");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "RoutageVisas");
+            migrationBuilder.Sql("IF OBJECT_ID('RoutageVisas', 'U') IS NOT NULL DROP TABLE [RoutageVisas];");
         }
     }
 }

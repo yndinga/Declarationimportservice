@@ -1,6 +1,9 @@
 services:
   dossierimportservice:
-    image: yndinga05/dossierimportservice:v1.1.1
+    image: ghcr.io/yndinga/declarationimportservice:v1.1.1
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: dossierimportservice
     ports:
       - "5460:8080"

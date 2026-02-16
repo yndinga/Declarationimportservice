@@ -8,13 +8,13 @@
 --        documente l'ordre logique attendu dans le modèle (DomicilBanque → DomicilAgence → DomicilNoCompte).
 -- =====================================================
 
--- Si votre table s'appelle "Commandes" (pluriel, comme dans le DbContext) :
+-- DomicilAgence : après DomicilBanque, avant DomicilNoCompte
 IF NOT EXISTS (
     SELECT 1 FROM sys.columns 
     WHERE object_id = OBJECT_ID(N'dbo.Commandes') AND name = 'DomicilAgence'
 )
 BEGIN
-    -- DomicilAgence : après DomicilBanque, avant DomicilNoCompte
+    -- Ajout de DomicilAgence après DomicilBanque (pour la lecture)
     ALTER TABLE [dbo].[Commandes] ADD [DomicilAgence] nvarchar(250) NULL;
     PRINT 'Colonne DomicilAgence ajoutée à Commandes (après DomicilBanque).';
 END
