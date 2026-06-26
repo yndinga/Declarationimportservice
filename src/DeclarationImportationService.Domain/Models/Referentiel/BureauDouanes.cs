@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using DeclarationImportationService.Domain.Commons;
 
 namespace DeclarationImportationService.Domain.Models.Referentiel;
@@ -18,10 +19,26 @@ public class BureauDouanes : BaseModel
     [MaxLength(255)]
     public string Description { get; set; } = string.Empty;
 
-    public Guid? ModuleId { get; set; }
+    public Guid? ModeDeTransportId { get; set; }
+
+    [NotMapped]
+    [JsonPropertyName("moduleId")]
+    public Guid? ModuleId
+    {
+        get => ModeDeTransportId;
+        set => ModeDeTransportId = value;
+    }
 
     public bool Actif { get; set; } = true;
 
-    [ForeignKey(nameof(ModuleId))]
-    public virtual Module? Module { get; set; }
+    [ForeignKey(nameof(ModeDeTransportId))]
+    public virtual ModeDeTransport? ModeDeTransport { get; set; }
+
+    [NotMapped]
+    [JsonIgnore]
+    public virtual ModeDeTransport? Module
+    {
+        get => ModeDeTransport;
+        set => ModeDeTransport = value;
+    }
 }

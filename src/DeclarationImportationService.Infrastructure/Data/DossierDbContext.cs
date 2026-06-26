@@ -1,4 +1,6 @@
 using System;
+using DeclarationImportationService.Application.Interfaces;
+using DeclarationImportationService.Domain.Commons;
 using DeclarationImportationService.Domain.Models;
 using DeclarationImportationService.Domain.Models.Referentiel;
 using Microsoft.EntityFrameworkCore;
@@ -7,12 +9,54 @@ namespace DeclarationImportationService.Infrastructure.Data;
 
 public class DossierDbContext : DbContext
 {
+    private readonly ICurrentUserService _currentUser;
+
     /// <summary>Point d'accès unique : dossiers (Commandes, Dossiers, …) et référentiel (Pays, Devises, …).</summary>
     public DossierDbSets Sets => new(this);
 
-    public DossierDbContext(DbContextOptions<DossierDbContext> options)
-            : base(options)
+    public DossierDbContext(
+        DbContextOptions<DossierDbContext> options,
+        ICurrentUserService currentUser)
+        : base(options)
     {
+        _currentUser = currentUser;
+    }
+
+    public override int SaveChanges()
+    {
+        ApplyAuditFields();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyAuditFields();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void ApplyAuditFields()
+    {
+        var userName = _currentUser.UserName;
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<BaseModel>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    if (entry.Entity.CreerLe == default)
+                    {
+                        entry.Entity.CreerLe = now;
+                    }
+
+                    entry.Entity.CreerPar = userName;
+                    break;
+                case EntityState.Modified:
+                    entry.Entity.ModifierLe = now;
+                    entry.Entity.ModifierPar = userName;
+                    break;
+            }
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -25,6 +69,7 @@ public class DossierDbContext : DbContext
         modelBuilder.Entity<Fluvial>().ToTable("Fluvials");
         modelBuilder.Entity<Maritime>().ToTable("Maritimes");
         modelBuilder.Entity<VisaDossier>().ToTable("VisaDossiers");
+        modelBuilder.Entity<Document>().ToTable("Documents");
         // Routiers inchangé
 
         modelBuilder.Entity<Commande>(entity =>
@@ -54,6 +99,7 @@ public class DossierDbContext : DbContext
             // Configuration des champs nvarchar
             entity.Property(e => e.NoFacture).HasColumnType("nvarchar(250)");
             entity.Property(e => e.Intitule).HasColumnType("nvarchar(250)");
+            entity.Property(e => e.UniteDeChargement).HasColumnType("nvarchar(20)");
             entity.Property(e => e.DestinationFinale).HasColumnType("nvarchar(250)");
             entity.Property(e => e.DomicilAgence).HasColumnType("nvarchar(250)");
             entity.Property(e => e.DomicilNoCompte).HasColumnType("nvarchar(250)");
@@ -62,6 +108,10 @@ public class DossierDbContext : DbContext
         modelBuilder.Entity<Dossier>()
        .HasIndex(d => d.NoDossier)
        .IsUnique();
+
+        modelBuilder.Entity<Dossier>()
+            .Property(d => d.Transitaire)
+            .HasColumnType("nvarchar(20)");
 
         // Suppression de la contrainte d'unicité sur DossierId
         modelBuilder.Entity<Commande>()
@@ -130,6 +180,12 @@ public class DossierDbContext : DbContext
             .HasPrincipalKey(b => b.Code)
             .IsRequired(false);
         modelBuilder.Entity<Commande>()
+            .HasOne(c => c.UniteDeChargementRef)
+            .WithMany()
+            .HasForeignKey(c => c.UniteDeChargement)
+            .HasPrincipalKey(u => u.Code)
+            .IsRequired(false);
+        modelBuilder.Entity<Commande>()
             .HasOne(c => c.PaysProvenanceRef)
             .WithMany()
             .HasForeignKey(c => c.PaysProvenance)
@@ -150,15 +206,25 @@ public class DossierDbContext : DbContext
 
         // Liaisons Dossier → Référentiel
         modelBuilder.Entity<Dossier>()
+            .Property(d => d.ModeDeTransport)
+            .HasColumnName("ModeDeTransport")
+            .HasColumnType("nvarchar(3)");
+
+        modelBuilder.Entity<Dossier>()
+            .Property(d => d.OCRE)
+            .HasColumnType("nvarchar(10)")
+            .HasDefaultValue(string.Empty);
+
+        modelBuilder.Entity<Dossier>()
             .HasOne(d => d.DepartementRef)
             .WithMany()
             .HasForeignKey(d => d.Departement)
             .HasPrincipalKey(x => x.Code)
             .IsRequired(false);
         modelBuilder.Entity<Dossier>()
-            .HasOne(d => d.ModuleRef)
+            .HasOne(d => d.ModeDeTransportRef)
             .WithMany()
-            .HasForeignKey(d => d.Module)
+            .HasForeignKey(d => d.ModeDeTransport)
             .HasPrincipalKey(m => m.Code)
             .IsRequired(false);
         modelBuilder.Entity<Dossier>()
@@ -188,6 +254,27 @@ public class DossierDbContext : DbContext
             .HasPrincipalKey(p => p.Code)
             .IsRequired(false);
 
+        modelBuilder.Entity<Document>(entity =>
+        {
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Description).IsRequired().HasMaxLength(255);
+            entity.Property(d => d.ObjectKey).IsRequired().HasMaxLength(500);
+            entity.Property(d => d.ContentType).HasMaxLength(100);
+
+            entity.HasOne(d => d.Dossier)
+                .WithMany()
+                .HasForeignKey(d => d.DossierId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.Commande)
+                .WithMany()
+                .HasForeignKey(d => d.CommandeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(d => d.DossierId);
+            entity.HasIndex(d => d.CommandeId);
+        });
+
         // Entités référentiel : PK = Id, Code = champ unique (index unique), Id auto-généré
         ConfigureReferentielId<Pays>(modelBuilder, e => e.HasIndex(p => p.Code).IsUnique());
         modelBuilder.Entity<Departement>(e =>
@@ -204,7 +291,7 @@ public class DossierDbContext : DbContext
         ConfigureReferentielId<CarnetAdresse>(modelBuilder, _ => { });
         ConfigureReferentielId<Port>(modelBuilder, e => e.HasIndex(p => p.Code).IsUnique());
         ConfigureReferentielId<Aeroport>(modelBuilder, e => e.HasIndex(a => a.Code).IsUnique());
-        ConfigureReferentielId<Module>(modelBuilder, e => e.HasIndex(m => m.Code).IsUnique());
+        ConfigureReferentielId<ModeDeTransport>(modelBuilder, e => e.HasIndex(m => m.Code).IsUnique());
         ConfigureReferentielId<TypeTransport>(modelBuilder, e => e.HasIndex(t => t.Code).IsUnique());
         ConfigureReferentielId<UniteDeChargement>(modelBuilder, e => e.HasIndex(u => u.Code).IsUnique());
         ConfigureReferentielId<UniteStatistique>(modelBuilder, e => e.HasIndex(u => u.Code).IsUnique());
@@ -217,26 +304,29 @@ public class DossierDbContext : DbContext
 
         modelBuilder.Entity<IncotermModule>(e =>
         {
+            e.ToTable("IncotermsModeDeTransports");
             e.HasOne(im => im.Incoterm)
                 .WithMany(i => i.IncotermModules)
                 .HasForeignKey(im => im.IncotermId)
                 .OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(im => im.Module)
+            e.HasOne(im => im.ModeDeTransport)
                 .WithMany()
-                .HasForeignKey(im => im.ModuleId)
+                .HasForeignKey(im => im.ModeDeTransportId)
                 .OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Id).ValueGeneratedOnAdd().HasValueGenerator<ReferentielGuidValueGenerator>();
         });
 
-        ConfigureReferentielId<BureauDouanes>(modelBuilder, e => e.HasIndex(b => b.Code).IsUnique());
-        ConfigureReferentielId<Devise>(modelBuilder, e => e.HasIndex(d => d.Code).IsUnique());
-        ConfigureReferentielId<TauxDeChange>(modelBuilder, _ => { });
-
-        modelBuilder.Entity<RoutageVisa>(e =>
+        ConfigureReferentielId<BureauDouanes>(modelBuilder, e =>
         {
-            e.ToTable("RoutageVisas");
-            e.Property(x => x.Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEWSEQUENTIALID()");
+            e.HasIndex(b => b.Code).IsUnique();
+            e.HasOne(b => b.ModeDeTransport)
+                .WithMany()
+                .HasForeignKey(b => b.ModeDeTransportId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
+        ConfigureReferentielId<Devise>(modelBuilder, e => e.HasIndex(d => d.Code).IsUnique());
+        ConfigureReferentielId<Etat>(modelBuilder, e => e.HasIndex(x => x.CodeEcran).IsUnique());
+        ConfigureReferentielId<TauxDeChange>(modelBuilder, _ => { });
 
         // Référentiel : certaines relations Guid->Id ignorées (pas de FK en base pour celles-ci).
         modelBuilder.Entity<Troncon>().Ignore(t => t.Corridor).Ignore(t => t.Route);
@@ -288,6 +378,7 @@ public class DossierDbSets
     // 1. Noyau : Dossiers → Commandes → LignesCommandes, VisaDossiers
     public DbSet<Dossier> Dossiers => _context.Set<Dossier>();
     public DbSet<VisaDossier> VisaDossiers => _context.Set<VisaDossier>();
+    public DbSet<Document> Documents => _context.Set<Document>();
     public DbSet<Commande> Commandes => _context.Set<Commande>();
     public DbSet<LignesCommande> LignesCommandes => _context.Set<LignesCommande>();
 
@@ -308,7 +399,7 @@ public class DossierDbSets
     public DbSet<CarnetAdresse> CarnetAdresses => _context.Set<CarnetAdresse>();
     public DbSet<Port> Ports => _context.Set<Port>();
     public DbSet<Aeroport> Aeroports => _context.Set<Aeroport>();
-    public DbSet<Module> Modules => _context.Set<Module>();
+    public DbSet<ModeDeTransport> Modules => _context.Set<ModeDeTransport>();
     public DbSet<TypeTransport> TypeTransports => _context.Set<TypeTransport>();
     public DbSet<UniteDeChargement> UniteDeChargements => _context.Set<UniteDeChargement>();
     public DbSet<UniteStatistique> UniteStatistiques => _context.Set<UniteStatistique>();
@@ -317,10 +408,11 @@ public class DossierDbSets
     public DbSet<DivisionTarifaire> DivisionTariffaires => _context.Set<DivisionTarifaire>();
     public DbSet<CategorieTarifaire> CategoriesTariffaires => _context.Set<CategorieTarifaire>();
     public DbSet<PositionTarifaire> PositionTariffaires => _context.Set<PositionTarifaire>();
-    public DbSet<RoutageVisa> RoutageVisas => _context.Set<RoutageVisa>();
     public DbSet<Incoterm> Incoterms => _context.Set<Incoterm>();
-    public DbSet<IncotermModule> IncotermsModules => _context.Set<IncotermModule>();
+    public DbSet<IncotermModule> IncotermsModeDeTransports => _context.Set<IncotermModule>();
+    public DbSet<IncotermModule> IncotermsModules => IncotermsModeDeTransports;
     public DbSet<BureauDouanes> BureauxDouanes => _context.Set<BureauDouanes>();
     public DbSet<Devise> Devises => _context.Set<Devise>();
+    public DbSet<Etat> Etats => _context.Set<Etat>();
     public DbSet<TauxDeChange> TauxDeChanges => _context.Set<TauxDeChange>();
 }
