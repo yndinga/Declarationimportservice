@@ -588,15 +588,10 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("ModifierPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid?>("ModeDeTransportId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
                         .IsUnique();
-
-                    b.HasIndex("ModeDeTransportId");
 
                     b.ToTable("BureauxDouanes");
                 });
@@ -1986,16 +1981,6 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasForeignKey("PaysId");
 
                     b.Navigation("Pays");
-                });
-
-            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.BureauDouanes", b =>
-                {
-                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.ModeDeTransport", "ModeDeTransport")
-                        .WithMany()
-                        .HasForeignKey("ModeDeTransportId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("ModeDeTransport");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.CategorieTarifaire", b =>

@@ -319,10 +319,6 @@ public class DossierDbContext : DbContext
         ConfigureReferentielId<BureauDouanes>(modelBuilder, e =>
         {
             e.HasIndex(b => b.Code).IsUnique();
-            e.HasOne(b => b.ModeDeTransport)
-                .WithMany()
-                .HasForeignKey(b => b.ModeDeTransportId)
-                .OnDelete(DeleteBehavior.SetNull);
         });
         ConfigureReferentielId<Devise>(modelBuilder, e => e.HasIndex(d => d.Code).IsUnique());
         ConfigureReferentielId<Etat>(modelBuilder, e => e.HasIndex(x => x.CodeEcran).IsUnique());
