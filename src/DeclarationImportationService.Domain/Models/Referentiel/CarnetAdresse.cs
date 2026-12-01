@@ -10,7 +10,9 @@ public class CarnetAdresse : BaseModel
     [Key]
     public Guid Id { get; set; }
 
-    public Guid Organisation { get; set; }
+    [Required]
+    [MaxLength(50)]
+    public string Organisation { get; set; } = string.Empty;
 
     [Required]
     [MaxLength(100)]

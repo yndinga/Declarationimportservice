@@ -4,14 +4,14 @@ using DeclarationImportationService.Domain.Commons;
 
 namespace DeclarationImportationService.Domain.Models.Referentiel;
 
-[Table("PositionTariffaires")]
+[Table("PositionTarifaires")]
 public class PositionTarifaire : BaseModel
 {
     [Key]
     public Guid Id { get; set; }
 
     [Required]
-    [MaxLength(10)]
+    [MaxLength(11)]
     public string Code { get; set; } = string.Empty;
 
     [Required]
@@ -20,6 +20,11 @@ public class PositionTarifaire : BaseModel
 
     public Guid? CategorieId { get; set; }
     public Guid? UniteStatistiqueId { get; set; }
+
+    /// <summary>Régime associé à la position tarifaire : DI ou ASI.</summary>
+    [Required]
+    [MaxLength(10)]
+    public string Regime { get; set; } = "DI";
 
     public bool Actif { get; set; } = true;
 

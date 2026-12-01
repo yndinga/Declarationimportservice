@@ -45,7 +45,7 @@ public static class ConsulExtensions
                 "api", 
                 "microservice", 
                 "declaration-import", 
-                "route-prefix:declaration", 
+                "route-prefix:declaration-import",
                 "downstream-path:/api/v1/{everything}" 
             },
             Check = new AgentServiceCheck
@@ -100,7 +100,4 @@ public static class ConsulExtensions
         return app;
     }
 }
-
-
-
 

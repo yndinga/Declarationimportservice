@@ -20,6 +20,6 @@ public class Incoterm : BaseModel
 
     public bool Actif { get; set; } = true;
 
-    /// <summary>Liaison many-to-many avec Modules via la table IncotermsModules.</summary>
+    /// <summary>Liaison many-to-many avec les modes de transport.</summary>
     public ICollection<IncotermModule> IncotermModules { get; set; } = new List<IncotermModule>();
 }

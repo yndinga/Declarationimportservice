@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 public class CommandeRepository : ICommandeRepository
@@ -37,6 +38,12 @@ public class CommandeRepository : ICommandeRepository
     public async Task<Commande> GetByIdAsync(Guid id)
     {
         return await IncludeAllTransports(_context.Sets.Commandes)
+            .FirstOrDefaultAsync(c => c.ID == id);
+    }
+
+    public async Task<Commande?> GetByIdNoTrackingAsync(Guid id)
+    {
+        return await IncludeAllTransports(_context.Sets.Commandes.AsNoTracking())
             .FirstOrDefaultAsync(c => c.ID == id);
     }
 
@@ -81,7 +88,18 @@ public class CommandeRepository : ICommandeRepository
 
     public async Task UpdateAsync(Commande commande)
     {
-        _context.Entry(commande).State = EntityState.Modified;
+        var trackedCommande = _context.Sets.Commandes.Local
+            .FirstOrDefault(item => item.ID == commande.ID);
+
+        if (trackedCommande is not null && !ReferenceEquals(trackedCommande, commande))
+        {
+            _context.Entry(trackedCommande).CurrentValues.SetValues(commande);
+        }
+        else
+        {
+            _context.Entry(commande).State = EntityState.Modified;
+        }
+
         await _context.SaveChangesAsync();
     }
 
@@ -166,7 +184,16 @@ public class CommandeRepository : ICommandeRepository
 
     public async Task<LignesCommande> GetLigneCommandeByIdAsync(Guid id)
     {
-        return await _context.Sets.LignesCommandes.FindAsync(id);
+        return await _context.Sets.LignesCommandes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ligne => ligne.ID == id);
+    }
+
+    public async Task<LignesCommande?> GetLigneCommandeByIdNoTrackingAsync(Guid id)
+    {
+        return await _context.Sets.LignesCommandes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ligne => ligne.ID == id);
     }
 
     public async Task<LignesCommande> AddLigneCommandeAsync(LignesCommande ligneCommande)
@@ -178,8 +205,26 @@ public class CommandeRepository : ICommandeRepository
 
     public async Task UpdateLigneCommandeAsync(LignesCommande ligneCommande)
     {
-        _context.Entry(ligneCommande).State = EntityState.Modified;
-        await _context.SaveChangesAsync();
+        await _context.Sets.LignesCommandes
+            .Where(ligne => ligne.ID == ligneCommande.ID)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(ligne => ligne.CommandeId, ligneCommande.CommandeId)
+                .SetProperty(ligne => ligne.NoLigne, ligneCommande.NoLigne)
+                .SetProperty(ligne => ligne.PositionTarifaire, ligneCommande.PositionTarifaire)
+                .SetProperty(ligne => ligne.Designation, ligneCommande.Designation)
+                .SetProperty(ligne => ligne.Marque, ligneCommande.Marque)
+                .SetProperty(ligne => ligne.Colisage, ligneCommande.Colisage)
+                .SetProperty(ligne => ligne.MasseBrute, ligneCommande.MasseBrute)
+                .SetProperty(ligne => ligne.MasseNette, ligneCommande.MasseNette)
+                .SetProperty(ligne => ligne.Volume, ligneCommande.Volume)
+                .SetProperty(ligne => ligne.Quantite, ligneCommande.Quantite)
+                .SetProperty(ligne => ligne.PrixUnitaire, ligneCommande.PrixUnitaire)
+                .SetProperty(ligne => ligne.ValeurDevise, ligneCommande.ValeurDevise)
+                .SetProperty(ligne => ligne.ValeurFCFA, ligneCommande.ValeurFCFA)
+                .SetProperty(ligne => ligne.UniteStatistique, ligneCommande.UniteStatistique)
+                .SetProperty(ligne => ligne.PaysOrigine, ligneCommande.PaysOrigine)
+                .SetProperty(ligne => ligne.ModifierLe, ligneCommande.ModifierLe)
+                .SetProperty(ligne => ligne.ModifierPar, ligneCommande.ModifierPar));
     }
 
     public async Task DeleteLigneCommandeAsync(Guid id)
@@ -190,6 +235,65 @@ public class CommandeRepository : ICommandeRepository
             _context.Sets.LignesCommandes.Remove(ligneCommande);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task RecalculateCommandeTotalsAsync(Guid commandeId)
+    {
+        var commande = await _context.Sets.Commandes
+            .Include(c => c.LignesCommandes)
+            .FirstOrDefaultAsync(c => c.ID == commandeId);
+
+        if (commande == null)
+            return;
+
+        var lignes = commande.LignesCommandes;
+        commande.MasseBrute = lignes.Any(l => l.MasseBrute.HasValue)
+            ? lignes.Sum(l => l.MasseBrute ?? 0)
+            : null;
+        commande.MasseNette = lignes.Any(l => l.MasseNette.HasValue)
+            ? lignes.Sum(l => l.MasseNette ?? 0)
+            : null;
+        commande.ValeurDevise = lignes.Any(l => l.ValeurDevise.HasValue)
+            ? lignes.Sum(l => l.ValeurDevise ?? 0)
+            : null;
+        commande.ValeurFCFA = lignes.Any(l => l.ValeurFCFA.HasValue)
+            ? lignes.Sum(l => l.ValeurFCFA ?? 0)
+            : null;
+        commande.Volume = lignes.Any(l => l.Volume.HasValue)
+            ? lignes.Sum(l => l.Volume ?? 0)
+            : null;
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task ApplySubmissionCalculationsAsync(Guid dossierId)
+    {
+        var commandes = await _context.Sets.Commandes
+            .Include(c => c.LignesCommandes)
+            .Where(c => c.DossierId == dossierId)
+            .ToListAsync();
+
+        foreach (var commande in commandes)
+        {
+            var lignes = commande.LignesCommandes;
+            commande.MasseBrute = lignes.Any(l => l.MasseBrute.HasValue)
+                ? lignes.Sum(l => l.MasseBrute ?? 0)
+                : null;
+            commande.MasseNette = lignes.Any(l => l.MasseNette.HasValue)
+                ? lignes.Sum(l => l.MasseNette ?? 0)
+                : null;
+            commande.ValeurDevise = lignes.Any(l => l.ValeurDevise.HasValue)
+                ? lignes.Sum(l => l.ValeurDevise ?? 0)
+                : null;
+            commande.ValeurFCFA = lignes.Any(l => l.ValeurFCFA.HasValue)
+                ? lignes.Sum(l => l.ValeurFCFA ?? 0)
+                : null;
+            commande.Volume = lignes.Any(l => l.Volume.HasValue)
+                ? lignes.Sum(l => l.Volume ?? 0)
+                : null;
+        }
+
+        await _context.SaveChangesAsync();
     }
 
     public async Task DeleteTransportAsync(Guid commandeId)
@@ -223,7 +327,9 @@ public class CommandeRepository : ICommandeRepository
 
     public async Task<IEnumerable<LignesCommande>> GetAllLignesCommandesAsync()
     {
-        return await _context.Sets.LignesCommandes.ToListAsync();
+        return await _context.Sets.LignesCommandes
+            .AsNoTracking()
+            .ToListAsync();
     }
 
     public async Task<Commande> GetByDossierAsync(Guid dossierId)

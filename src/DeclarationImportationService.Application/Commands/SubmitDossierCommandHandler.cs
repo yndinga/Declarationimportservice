@@ -1,6 +1,8 @@
-namespace DeclarationImportationService.Application.Commands;
+﻿namespace DeclarationImportationService.Application.Commands;
 
 using DeclarationImportationService.Application.Common.Interfaces;
+using DeclarationImportationService.Application.Interfaces;
+using DeclarationImportationService.Domain.Constants;
 using DeclarationImportationService.Domain.Interfaces;
 using DeclarationImportationService.Utilities;
 using Microsoft.Extensions.Logging;
@@ -13,16 +15,25 @@ using System.Threading.Tasks;
 public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand, string>, IRequestHandler<SubmitDossierCommand, string>
 {
     private readonly IDossierRepository _repository;
+    private readonly ICommandeRepository _commandeRepository;
+    private readonly IDocumentRepository _documentRepository;
     private readonly DossierNumberGenerator _numberGenerator;
+    private readonly IVisaDossierSagaService _visaDossierSagaService;
     private readonly ILogger<SubmitDossierCommandHandler> _logger;
 
     public SubmitDossierCommandHandler(
         IDossierRepository repository,
+        ICommandeRepository commandeRepository,
+        IDocumentRepository documentRepository,
         DossierNumberGenerator numberGenerator,
+        IVisaDossierSagaService visaDossierSagaService,
         ILogger<SubmitDossierCommandHandler> logger)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _commandeRepository = commandeRepository ?? throw new ArgumentNullException(nameof(commandeRepository));
+        _documentRepository = documentRepository ?? throw new ArgumentNullException(nameof(documentRepository));
         _numberGenerator = numberGenerator ?? throw new ArgumentNullException(nameof(numberGenerator));
+        _visaDossierSagaService = visaDossierSagaService ?? throw new ArgumentNullException(nameof(visaDossierSagaService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -30,31 +41,32 @@ public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand,
     {
         try
         {
-            _logger.LogInformation("Début de la soumission du dossier {DossierId}", command.DossierId);
+            _logger.LogInformation("Debut de la soumission du dossier {DossierId}", command.DossierId);
 
-            // Récupérer le dossier avec ses relations (Commandes et LignesCommandes)
             var dossier = await _repository.GetByIdAsync(command.DossierId, includeDetails: true);
             if (dossier == null)
             {
-                _logger.LogWarning("Dossier non trouvé: {DossierId}", command.DossierId);
-                throw new Exception("Dossier non trouvé");
+                _logger.LogWarning("Dossier non trouve: {DossierId}", command.DossierId);
+                throw new Exception("Dossier non trouve");
             }
 
-            // Validation: Un dossier en état 79 (soumis) ne peut plus être soumis
-            if (dossier.Etat == 79)
+            if (dossier.Etat == DossierEtatCodes.RefuseLegacy || dossier.Etat == DossierEtatCodes.RefuseSecondaireLegacy)
             {
-                _logger.LogWarning("Dossier {DossierId} déjà soumis (état 79)", command.DossierId);
-                throw new InvalidOperationException("Ce dossier est déjà soumis et ne peut plus être soumis.");
+                throw new InvalidOperationException("Un dossier refuse est terminal et ne peut pas etre soumis a nouveau.");
             }
 
-            // Validation: Le dossier doit avoir au moins une commande
+            if (dossier.Etat == DossierEtatCodes.SoumisLegacy || dossier.Etat == DossierEtatCodes.ModificationSoumiseLegacy || dossier.Etat == DossierEtatCodes.EnCoursAmendementLegacy)
+            {
+                _logger.LogWarning("Dossier {DossierId} deja dans le circuit de signature (etat {Etat})", command.DossierId, dossier.Etat);
+                throw new InvalidOperationException("Ce dossier est deja dans le circuit de signature et ne peut pas etre soumis a nouveau.");
+            }
+
             if (dossier.Commandes == null || !dossier.Commandes.Any())
             {
                 _logger.LogWarning("Le dossier {DossierId} n'a aucune commande", command.DossierId);
-                throw new InvalidOperationException("Le dossier doit avoir au moins une commande pour être soumis");
+                throw new InvalidOperationException("Le dossier doit avoir au moins une commande pour etre soumis");
             }
 
-            // Validation: Chaque commande doit avoir au moins une ligne de commande
             var commandesSansLignes = dossier.Commandes.Where(c => c.LignesCommandes == null || !c.LignesCommandes.Any()).ToList();
             if (commandesSansLignes.Any())
             {
@@ -62,18 +74,42 @@ public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand,
                 throw new InvalidOperationException("Toutes les commandes doivent avoir au moins une ligne de commande pour soumettre le dossier");
             }
 
-            // Si le dossier a déjà un numéro, il est considéré comme soumis → rejet
-            if (!string.IsNullOrEmpty(dossier.NoDossier))
+            var hasDocument = await _documentRepository.ExistsByDossierIdAsync(command.DossierId, cancellationToken);
+            if (!hasDocument)
             {
-                _logger.LogWarning("Dossier {DossierId} déjà soumis avec numéro: {NoDossier}", command.DossierId, dossier.NoDossier);
-                throw new InvalidOperationException($"Ce dossier est déjà soumis (numéro {dossier.NoDossier}) et ne peut plus être soumis.");
+                _logger.LogWarning("Le dossier {DossierId} n'a aucun document attache", command.DossierId);
+                throw new InvalidOperationException("Le dossier doit avoir au moins un document attache pour etre soumis");
             }
 
-            // Génération du numéro de dossier et mise à jour du statut
-            var numeroDossier = await _numberGenerator.GenerateDossierNumberAndUpdateStatusAsync(dossier);
-            
-            _logger.LogInformation("Dossier {DossierId} soumis avec succès. Numéro: {NoDossier}", command.DossierId, numeroDossier);
-            
+            await _commandeRepository.ApplySubmissionCalculationsAsync(command.DossierId);
+
+            string numeroDossier;
+            if (dossier.Etat == DossierEtatCodes.ModificationDemandeeLegacy)
+            {
+                if (string.IsNullOrWhiteSpace(dossier.NoDossier))
+                {
+                    throw new InvalidOperationException("Un dossier en modification demandee doit deja avoir un numero de dossier.");
+                }
+
+                dossier.Etat = DossierEtatCodes.ModificationSoumiseLegacy;
+                await _repository.UpdateAsync(dossier);
+                numeroDossier = dossier.NoDossier;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(dossier.NoDossier))
+                {
+                    _logger.LogWarning("Dossier {DossierId} deja soumis avec numero: {NoDossier}", command.DossierId, dossier.NoDossier);
+                    throw new InvalidOperationException($"Ce dossier est deja soumis (numero {dossier.NoDossier}) et ne peut plus etre soumis.");
+                }
+
+                numeroDossier = await _numberGenerator.GenerateDossierNumberAndUpdateStatusAsync(dossier);
+            }
+
+            await _visaDossierSagaService.RouteDossierVersVisasAsync(dossier, cancellationToken);
+
+            _logger.LogInformation("Dossier {DossierId} soumis avec succes. Numero: {NoDossier} Etat={Etat}", command.DossierId, numeroDossier, dossier.Etat);
+
             return numeroDossier;
         }
         catch (Exception ex)
@@ -83,4 +119,5 @@ public class SubmitDossierCommandHandler : ICommandHandler<SubmitDossierCommand,
         }
     }
 }
+
 

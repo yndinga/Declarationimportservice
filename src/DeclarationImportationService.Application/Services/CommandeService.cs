@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DeclarationImportationService.Application.DTOs;
 using DeclarationImportationService.Domain.Models;
 using DeclarationImportationService.Application.Interfaces;
@@ -20,15 +20,18 @@ public class CommandeService : ICommandeService
     private readonly ICommandeRepository _repository;
     private readonly IMapper _mapper;
     private readonly IMediator _mediator;
+    private readonly ICommandeCurrencyCalculationService _currencyCalculationService;
 
     public CommandeService(
         ICommandeRepository repository, 
         IMapper mapper,
-        IMediator mediator)
+        IMediator mediator,
+        ICommandeCurrencyCalculationService currencyCalculationService)
     {
         _repository = repository;
         _mapper = mapper;
         _mediator = mediator;
+        _currencyCalculationService = currencyCalculationService;
     }
 
     public async Task<IEnumerable<CommandeDetailDto>> GetAllCommandesAsync()
@@ -151,9 +154,68 @@ public class CommandeService : ICommandeService
 
     public async Task<CommandeDetailDto> UpdateCommandeAsync(CommandeDetailDto commandeDto)
     {
-        var commande = _mapper.Map<Commande>(commandeDto);
-        await _repository.UpdateAsync(commande);
-        return commandeDto;
+        var commande = await _repository.GetByIdAsync(commandeDto.ID);
+        if (commande == null)
+        {
+            throw new NotFoundException($"Commande non trouvée avec l'ID : {commandeDto.ID}");
+        }
+
+        // Le PUT remplace les transports : un groupe vide retire le transport existant.
+        static string? Normalize(string? value)
+        {
+            var text = value?.Trim();
+            return string.IsNullOrWhiteSpace(text) || string.Equals(text, "string", StringComparison.OrdinalIgnoreCase)
+                ? null : text;
+        }
+        static void ValidatePair(string? start, string? end, string label)
+        {
+            if ((start == null) != (end == null))
+                throw new ValidationException($"Transport {label} incomplet : les lieux de depart et d'arrivee doivent etre renseignes ensemble.");
+        }
+
+        var portEmb = Normalize(commandeDto.PortEmbarquement);
+        var portDeb = Normalize(commandeDto.PortDebarquement);
+        var aerEmb = Normalize(commandeDto.AeroportEmbarquement);
+        var aerDeb = Normalize(commandeDto.AeroportDebarquement);
+        var fluvEmb = Normalize(commandeDto.FleuveEmbarquement);
+        var fluvDeb = Normalize(commandeDto.FleuveDebarquement);
+        var route = Normalize(commandeDto.RouteNationale);
+        ValidatePair(portEmb, portDeb, "maritime");
+        ValidatePair(aerEmb, aerDeb, "aerien");
+        ValidatePair(fluvEmb, fluvDeb, "fluvial");
+
+        _mapper.Map(commandeDto, commande);
+        await _currencyCalculationService.ApplyAsync(commande);
+
+        if (portEmb == null) commande.Maritime = null;
+        else
+        {
+            commande.Maritime ??= new Maritime { CommandeId = commande.ID };
+            commande.Maritime.PortEmbarquement = portEmb;
+            commande.Maritime.PortDebarquement = portDeb!;
+        }
+        if (aerEmb == null) commande.Aerien = null;
+        else
+        {
+            commande.Aerien ??= new Aerien { CommandeId = commande.ID };
+            commande.Aerien.AeroportEmbarquement = aerEmb;
+            commande.Aerien.AeroportDebarquement = aerDeb!;
+        }
+        if (fluvEmb == null) commande.Fluvial = null;
+        else
+        {
+            commande.Fluvial ??= new Fluvial { CommandeId = commande.ID };
+            commande.Fluvial.FleuveEmbarquement = fluvEmb;
+            commande.Fluvial.FleuveDebarquement = fluvDeb!;
+        }
+        if (route == null) commande.Routier = null;
+        else
+        {
+            commande.Routier ??= new Routier { CommandeId = commande.ID };
+            commande.Routier.RouteNationale = route;
+        }
+        await _repository.SaveChangesAsync();
+        return _mapper.Map<CommandeDetailDto>(commande);
     }
 
     public async Task DeleteCommandeAsync(Guid id)

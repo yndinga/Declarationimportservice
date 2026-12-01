@@ -18,17 +18,19 @@ public class CommandeDetailDto
     public required string DestinationFinale { get; set; }
     public string RelationsFournisseur { get; set; } = null!;
     public string BureauDouane { get; set; } = null!;
+    public string? UniteDeChargement { get; set; }
     public string MotifTransaction { get; set; } = null!;
+    public string? ModalitesPaiement { get; set; }
     public string EcheanceTransfert { get; set; } = null!;
     public string DomicilBanque { get; set; } = null!;
     public required string DomicilAgence { get; set; }
     public required string DomicilNoCompte { get; set; }
     public decimal? FretDevise { get; set; }
-    public long? FretFCFA { get; set; }
+    public decimal? FretFCFA { get; set; }
     public decimal? AssuranceDevise { get; set; }
-    public long? AssuranceFCFA { get; set; }
+    public decimal? AssuranceFCFA { get; set; }
     public decimal? AutresChargesDevise { get; set; }
-    public long? AutresChargesFCFA { get; set; }
+    public decimal? AutresChargesFCFA { get; set; }
     public string? IncotermLignes { get; set; }
     public decimal? MasseBrute { get; set; }
     public decimal? MasseNette { get; set; }

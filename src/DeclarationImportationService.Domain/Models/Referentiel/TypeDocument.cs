@@ -4,20 +4,20 @@ using DeclarationImportationService.Domain.Commons;
 
 namespace DeclarationImportationService.Domain.Models.Referentiel;
 
-/// <summary>Modes de transport (table Modules).</summary>
-[Table("Modules")]
-public class Module : BaseModel
+[Table("TypesDocuments")]
+public class TypeDocument : BaseModel
 {
     [Key]
     public Guid Id { get; set; }
 
     [Required]
-    [MaxLength(3)]
+    [MaxLength(50)]
     public string Code { get; set; } = string.Empty;
 
     [Required]
-    [MaxLength(100)]
-    public string Nom { get; set; } = string.Empty;
+    [MaxLength(150)]
+    public string Libelle { get; set; } = string.Empty;
 
     public bool Actif { get; set; } = true;
 }
+

@@ -1,41 +1,38 @@
-# Dockerfile pour DeclarationImportationService avec la nouvelle structure src/
+# Contexte de build : racine microservice (D:\dev_netcore\microservice)
+#   docker build -f DeclarationImportationService/Dockerfile -t ... .
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-# Copier les fichiers de projet
-COPY ["src/DeclarationImportationService.API/DeclarationImportationService.API.csproj", "DeclarationImportationService.API/"]
-COPY ["src/DeclarationImportationService.Application/DeclarationImportationService.Application.csproj", "DeclarationImportationService.Application/"]
-COPY ["src/DeclarationImportationService.Domain/DeclarationImportationService.Domain.csproj", "DeclarationImportationService.Domain/"]
-COPY ["src/DeclarationImportationService.Infrastructure/DeclarationImportationService.Infrastructure.csproj", "DeclarationImportationService.Infrastructure/"]
+COPY ["ReferentielService/src/Contracts/ReferentielService.Contracts.csproj", "ReferentielService/src/Contracts/"]
+COPY ["ReferentielService/src/Contracts/Events.cs", "ReferentielService/src/Contracts/"]
+COPY ["ReferentielService/src/Contracts/Events/", "ReferentielService/src/Contracts/Events/"]
 
-# Restaurer les dépendances
-RUN dotnet restore "DeclarationImportationService.API/DeclarationImportationService.API.csproj"
+COPY ["DeclarationImportationService/src/DeclarationImportationService.API/DeclarationImportationService.API.csproj", "DeclarationImportationService/src/DeclarationImportationService.API/"]
+COPY ["DeclarationImportationService/src/DeclarationImportationService.Application/DeclarationImportationService.Application.csproj", "DeclarationImportationService/src/DeclarationImportationService.Application/"]
+COPY ["DeclarationImportationService/src/DeclarationImportationService.Domain/DeclarationImportationService.Domain.csproj", "DeclarationImportationService/src/DeclarationImportationService.Domain/"]
+COPY ["DeclarationImportationService/src/DeclarationImportationService.Infrastructure/DeclarationImportationService.Infrastructure.csproj", "DeclarationImportationService/src/DeclarationImportationService.Infrastructure/"]
 
-# Copier tout le code source
-COPY src/ .
+WORKDIR /src/DeclarationImportationService/src/DeclarationImportationService.API
+RUN dotnet restore "DeclarationImportationService.API.csproj"
 
-# Build
-WORKDIR "/src/DeclarationImportationService.API"
-RUN dotnet build "DeclarationImportationService.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
-
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
+COPY DeclarationImportationService/src/ ../
 RUN dotnet publish "DeclarationImportationService.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN grep -aq "AddRelationsFournisseurReferentiel" /app/publish/DeclarationImportationService.Infrastructure.dll
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
+COPY DeclarationImportationService/.deploy/20261106085945_AddDiModeSecondaire.sql /app/migrations/20261106085945_AddDiModeSecondaire.sql
 ENTRYPOINT ["dotnet", "DeclarationImportationService.API.dll"]
 
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     ASPNETCORE_ENVIRONMENT=Development \
+    DOTNET_DISABLE_LAUNCH_PROFILE=true \
     Logging__Console__FormatterName=Json
-
-

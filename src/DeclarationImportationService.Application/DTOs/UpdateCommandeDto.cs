@@ -41,8 +41,12 @@ public class UpdateCommandeDto
     [Required]
     public string BureauDouane { get; set; } = null!;
 
+    public string? UniteDeChargement { get; set; }
+
     [Required]
     public string MotifTransaction { get; set; } = string.Empty;
+
+    public string? ModalitesPaiement { get; set; }
 
     [Required]
     public string EcheanceTransfert { get; set; } = string.Empty;
@@ -59,7 +63,7 @@ public class UpdateCommandeDto
     public decimal? FretDevise { get; set; }
     public decimal? FretFCFA { get; set; }
     public decimal? AssuranceDevise { get; set; }
-    public long? AssuranceFCFA { get; set; }
+    public decimal? AssuranceFCFA { get; set; }
     public decimal? AutresChargesDevise { get; set; }
     public decimal? AutresChargesFCFA { get; set; }
     public string? IncotermLignes { get; set; }

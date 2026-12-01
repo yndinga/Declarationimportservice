@@ -47,6 +47,9 @@ namespace DeclarationImportationService.Application.Validators
                 .NotEmpty().WithMessage("Le motif de transaction est requis")
                 .MaximumLength(250).WithMessage("Le motif de transaction ne peut pas dépasser 250 caractères");
 
+            RuleFor(x => x.ModalitesPaiement)
+                .MaximumLength(250).WithMessage("Les modalités de paiement ne peuvent pas dépasser 250 caractères");
+
             RuleFor(x => x.EcheanceTransfert)
                 .NotEmpty().WithMessage("L'échéance de transfert est requise")
                 .MaximumLength(250).WithMessage("L'échéance de transfert ne peut pas dépasser 250 caractères");

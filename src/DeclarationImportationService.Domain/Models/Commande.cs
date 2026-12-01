@@ -29,6 +29,14 @@ public class Commande : BaseModel
     public required string DestinationFinale { get; set; }
     public required string RelationsFournisseur { get; set; }
     public required string BureauDouane { get; set; }
+    [Column(TypeName = "nvarchar(20)")]
+    public string? UniteDeChargement { get; set; }
+    [Column(TypeName = "nvarchar(250)")]
+    public required string MotifTransaction { get; set; }
+    [Column(TypeName = "nvarchar(250)")]
+    public string? ModalitesPaiement { get; set; }
+    [Column(TypeName = "nvarchar(250)")]
+    public required string EcheanceTransfert { get; set; }
     public required string DomicilBanque { get; set; }
     [Column(TypeName = "nvarchar(250)")]
     public string? DomicilAgence { get; set; }
@@ -66,4 +74,5 @@ public class Commande : BaseModel
     public Pays? PaysDebarquementRef { get; set; }
     public Pays? PaysDestinationRef { get; set; }
     public BureauDouanes? BureauDouaneRef { get; set; }
+    public UniteDeChargement? UniteDeChargementRef { get; set; }
 }

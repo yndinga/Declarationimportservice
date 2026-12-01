@@ -6,7 +6,7 @@ using System;
 public class CreateLignesCommandeCommand : ICommand<Guid>
 {
     public Guid CommandeId { get; set; }
-    public long PositionTarifaire { get; set; }
+    public required string PositionTarifaire { get; set; }
     public required string Designation { get; set; }
     public required string Marque { get; set; }
     public required string Colisage { get; set; }

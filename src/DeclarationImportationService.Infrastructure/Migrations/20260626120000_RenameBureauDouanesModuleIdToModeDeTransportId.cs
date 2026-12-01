@@ -48,22 +48,22 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.BureauxDouanes') AND name = N'ModuleId')
                    AND EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.BureauxDouanes') AND name = N'ModeDeTransportId')
                 BEGIN
-                    UPDATE [dbo].[BureauxDouanes]
-                    SET [ModeDeTransportId] = COALESCE([ModeDeTransportId], [ModuleId]);
-                    ALTER TABLE [dbo].[BureauxDouanes] DROP COLUMN [ModuleId];
+                    EXEC sp_executesql N'UPDATE [dbo].[BureauxDouanes]
+                        SET [ModeDeTransportId] = COALESCE([ModeDeTransportId], [ModuleId]);
+                        ALTER TABLE [dbo].[BureauxDouanes] DROP COLUMN [ModuleId];';
                 END
 
                 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.BureauxDouanes') AND name = N'ModeDeTransportId')
-                    ALTER TABLE [dbo].[BureauxDouanes] ADD [ModeDeTransportId] uniqueidentifier NULL;
+                    EXEC sp_executesql N'ALTER TABLE [dbo].[BureauxDouanes] ADD [ModeDeTransportId] uniqueidentifier NULL;';
 
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BureauxDouanes') AND name = N'IX_BureauxDouanes_ModeDeTransportId')
-                    CREATE INDEX [IX_BureauxDouanes_ModeDeTransportId] ON [dbo].[BureauxDouanes] ([ModeDeTransportId]);
+                    EXEC sp_executesql N'CREATE INDEX [IX_BureauxDouanes_ModeDeTransportId] ON [dbo].[BureauxDouanes] ([ModeDeTransportId]);';
 
                 IF OBJECT_ID(N'dbo.ModeDeTransports', N'U') IS NOT NULL
                    AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_BureauxDouanes_ModeDeTransports_ModeDeTransportId')
-                    ALTER TABLE [dbo].[BureauxDouanes]
-                    ADD CONSTRAINT [FK_BureauxDouanes_ModeDeTransports_ModeDeTransportId]
-                    FOREIGN KEY ([ModeDeTransportId]) REFERENCES [dbo].[ModeDeTransports] ([Id]) ON DELETE SET NULL;
+                    EXEC sp_executesql N'ALTER TABLE [dbo].[BureauxDouanes]
+                        ADD CONSTRAINT [FK_BureauxDouanes_ModeDeTransports_ModeDeTransportId]
+                        FOREIGN KEY ([ModeDeTransportId]) REFERENCES [dbo].[ModeDeTransports] ([Id]) ON DELETE SET NULL;';
             END
             """;
 
@@ -81,13 +81,13 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     EXEC sp_rename N'dbo.BureauxDouanes.ModeDeTransportId', N'ModuleId', N'COLUMN';
 
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BureauxDouanes') AND name = N'IX_BureauxDouanes_ModuleId')
-                    CREATE INDEX [IX_BureauxDouanes_ModuleId] ON [dbo].[BureauxDouanes] ([ModuleId]);
+                    EXEC sp_executesql N'CREATE INDEX [IX_BureauxDouanes_ModuleId] ON [dbo].[BureauxDouanes] ([ModuleId]);';
 
                 IF OBJECT_ID(N'dbo.ModeDeTransports', N'U') IS NOT NULL
                    AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_BureauxDouanes_ModeDeTransports_ModuleId')
-                    ALTER TABLE [dbo].[BureauxDouanes]
-                    ADD CONSTRAINT [FK_BureauxDouanes_ModeDeTransports_ModuleId]
-                    FOREIGN KEY ([ModuleId]) REFERENCES [dbo].[ModeDeTransports] ([Id]) ON DELETE SET NULL;
+                    EXEC sp_executesql N'ALTER TABLE [dbo].[BureauxDouanes]
+                        ADD CONSTRAINT [FK_BureauxDouanes_ModeDeTransports_ModuleId]
+                        FOREIGN KEY ([ModuleId]) REFERENCES [dbo].[ModeDeTransports] ([Id]) ON DELETE SET NULL;';
             END
             """;
     }

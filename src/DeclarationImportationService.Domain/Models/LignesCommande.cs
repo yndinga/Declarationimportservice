@@ -20,8 +20,9 @@ public class LignesCommande : BaseModel
     public int NoLigne { get; set; }
 
     [Required]
-    [Column("PositionTarifaire", TypeName = "bigint")]
-    public long PositionTarifaire { get; set; }
+    [MaxLength(11)]
+    [Column("PositionTarifaire", TypeName = "nvarchar(11)")]
+    public string PositionTarifaire { get; set; } = string.Empty;
 
     [Required]
     [Column("Désignation", TypeName = "nvarchar(250)")]

@@ -40,8 +40,12 @@ public class CreateCommandeDto
     [Required]
     public string BureauDouane { get; set; } = null!;
 
+    public string? UniteDeChargement { get; set; }
+
     [Required]
     public string MotifTransaction { get; set; } = null!;
+
+    public string? ModalitesPaiement { get; set; }
 
     [Required]
     public string EcheanceTransfert { get; set; } = null!;

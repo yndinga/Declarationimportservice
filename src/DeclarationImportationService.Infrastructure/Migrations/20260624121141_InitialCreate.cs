@@ -18,7 +18,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Organisation = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Organisation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     NIU = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Adresse = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
@@ -29,7 +29,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     NoCodeActivite = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -47,7 +47,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -65,7 +65,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -84,7 +84,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -104,13 +104,32 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ChapitreId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_DivisionTariffaires", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Etats",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Libelle = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CodeEcran = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Actif = table.Column<bool>(type: "bit", nullable: false),
+                    CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
+                    CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Etats", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -122,7 +141,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -133,7 +152,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Modules",
+                name: "ModeDeTransports",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -141,14 +160,14 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Modules", x => x.Id);
-                    table.UniqueConstraint("AK_Modules_Code", x => x.Code);
+                    table.PrimaryKey("PK_ModeDeTransports", x => x.Id);
+                    table.UniqueConstraint("AK_ModeDeTransports_Code", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -160,7 +179,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -179,7 +198,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -197,7 +216,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -215,7 +234,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -233,7 +252,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -253,7 +272,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ValideDe = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -273,7 +292,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     RouteId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -291,7 +310,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -309,13 +328,14 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UniteDeChargements", x => x.Id);
+                    table.UniqueConstraint("AK_UniteDeChargements_Code", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -327,7 +347,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Nom = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -347,7 +367,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ModuleId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -356,37 +376,37 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     table.PrimaryKey("PK_BureauxDouanes", x => x.Id);
                     table.UniqueConstraint("AK_BureauxDouanes_Code", x => x.Code);
                     table.ForeignKey(
-                        name: "FK_BureauxDouanes_Modules_ModuleId",
+                        name: "FK_BureauxDouanes_ModeDeTransports_ModuleId",
                         column: x => x.ModuleId,
-                        principalTable: "Modules",
+                        principalTable: "ModeDeTransports",
                         principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
-                name: "IncotermsModules",
+                name: "IncotermsModeDeTransports",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ModuleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ModeDeTransportId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     IncotermId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_IncotermsModules", x => x.Id);
+                    table.PrimaryKey("PK_IncotermsModeDeTransports", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_IncotermsModules_Incoterms_IncotermId",
+                        name: "FK_IncotermsModeDeTransports_Incoterms_IncotermId",
                         column: x => x.IncotermId,
                         principalTable: "Incoterms",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_IncotermsModules_Modules_ModuleId",
-                        column: x => x.ModuleId,
-                        principalTable: "Modules",
+                        name: "FK_IncotermsModeDeTransports_ModeDeTransports_ModeDeTransportId",
+                        column: x => x.ModeDeTransportId,
+                        principalTable: "ModeDeTransports",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -401,7 +421,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     PaysId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -439,10 +459,13 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     DateDebut = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     DateFin = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     NotifierSMS = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OCRE = table.Column<string>(type: "nvarchar(10)", nullable: false, defaultValue: ""),
+                    PCRE = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Regime = table.Column<string>(type: "nvarchar(10)", nullable: false),
                     Departement = table.Column<string>(type: "nvarchar(10)", nullable: true),
-                    Module = table.Column<string>(type: "nvarchar(3)", nullable: true),
+                    ModeDeTransport = table.Column<string>(type: "nvarchar(3)", nullable: true),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -455,9 +478,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         principalTable: "Departements",
                         principalColumn: "Code");
                     table.ForeignKey(
-                        name: "FK_Dossiers_Modules_Module",
-                        column: x => x.Module,
-                        principalTable: "Modules",
+                        name: "FK_Dossiers_ModeDeTransports_ModeDeTransport",
+                        column: x => x.ModeDeTransport,
+                        principalTable: "ModeDeTransports",
                         principalColumn: "Code");
                     table.ForeignKey(
                         name: "FK_Dossiers_Pays_ExportateurPays",
@@ -482,7 +505,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -506,7 +529,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     SectionTarifaireId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -536,7 +559,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     DestinationFinale = table.Column<string>(type: "nvarchar(250)", nullable: false),
                     RelationsFournisseur = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     BureauDouane = table.Column<string>(type: "nvarchar(10)", nullable: true),
+                    UniteDeChargement = table.Column<string>(type: "nvarchar(20)", nullable: true),
                     DomicilBanque = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DomicilAgence = table.Column<string>(type: "nvarchar(250)", nullable: true),
                     DomicilNoCompte = table.Column<string>(type: "nvarchar(250)", nullable: false),
                     FretDevise = table.Column<decimal>(type: "decimal(18,5)", nullable: true),
                     FretFCFA = table.Column<decimal>(type: "decimal(18,5)", nullable: true),
@@ -550,7 +575,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ValeurFCFA = table.Column<decimal>(type: "decimal(18,5)", nullable: true),
                     Volume = table.Column<decimal>(type: "decimal(18,5)", nullable: true),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -593,6 +618,40 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         column: x => x.PaysProvenance,
                         principalTable: "Pays",
                         principalColumn: "Code");
+                    table.ForeignKey(
+                        name: "FK_Commandes_UniteDeChargements_UniteDeChargement",
+                        column: x => x.UniteDeChargement,
+                        principalTable: "UniteDeChargements",
+                        principalColumn: "Code");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VisaDossiers",
+                columns: table => new
+                {
+                    ID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    DossierId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Partenaire = table.Column<string>(type: "nvarchar(250)", nullable: true),
+                    Organisation = table.Column<string>(type: "nvarchar(250)", nullable: true),
+                    VisaOK = table.Column<bool>(type: "bit", nullable: false),
+                    Message = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Licence = table.Column<string>(type: "nvarchar(500)", nullable: true),
+                    Timestamp = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    VisaContenue = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
+                    CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VisaDossiers", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_VisaDossiers_Dossiers_DossierId",
+                        column: x => x.DossierId,
+                        principalTable: "Dossiers",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -605,7 +664,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ChapitreId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -628,7 +687,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     AeroportEmbarquement = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     AeroportDebarquement = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -644,6 +703,39 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Documents",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    DossierId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CommandeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    ObjectKey = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ContentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    FileSize = table.Column<long>(type: "bigint", nullable: true),
+                    CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
+                    CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Documents", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Documents_Commandes_CommandeId",
+                        column: x => x.CommandeId,
+                        principalTable: "Commandes",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Documents_Dossiers_DossierId",
+                        column: x => x.DossierId,
+                        principalTable: "Dossiers",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Fluvials",
                 columns: table => new
                 {
@@ -652,7 +744,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     FleuveEmbarquement = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FleuveDebarquement = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -674,7 +766,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     ID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CommandeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     NoLigne = table.Column<int>(type: "int", nullable: false),
-                    PositionTarifaire = table.Column<long>(type: "bigint", nullable: false),
+                    PositionTarifaire = table.Column<string>(type: "nvarchar(11)", maxLength: 11, nullable: false),
                     Désignation = table.Column<string>(type: "nvarchar(250)", nullable: false),
                     Marque = table.Column<string>(type: "nvarchar(250)", nullable: false),
                     Colisage = table.Column<string>(type: "nvarchar(250)", nullable: false),
@@ -688,7 +780,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     UniteStatistique = table.Column<string>(type: "nvarchar(20)", nullable: true),
                     PaysOrigne = table.Column<string>(type: "nvarchar(3)", nullable: true),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -722,7 +814,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     PortEmbarquement = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PortDebarquement = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -745,7 +837,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     CommandeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     RouteNationale = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -765,13 +857,13 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Code = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(11)", maxLength: 11, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     CategorieId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     UniteStatistiqueId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Actif = table.Column<bool>(type: "bit", nullable: false),
                     CreerLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
-                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: false),
+                    ModifierLe = table.Column<DateTime>(type: "datetime2(0)", nullable: true),
                     CreerPar = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifierPar = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -898,6 +990,11 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 column: "PaysProvenance");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Commandes_UniteDeChargement",
+                table: "Commandes",
+                column: "UniteDeChargement");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Corridors_Code",
                 table: "Corridors",
                 column: "Code",
@@ -922,6 +1019,16 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Documents_CommandeId",
+                table: "Documents",
+                column: "CommandeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Documents_DossierId",
+                table: "Documents",
+                column: "DossierId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Dossiers_Departement",
                 table: "Dossiers",
                 column: "Departement");
@@ -937,9 +1044,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 column: "ImportateurPays");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Dossiers_Module",
+                name: "IX_Dossiers_ModeDeTransport",
                 table: "Dossiers",
-                column: "Module");
+                column: "ModeDeTransport");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Dossiers_NoDossier",
@@ -947,6 +1054,12 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 column: "NoDossier",
                 unique: true,
                 filter: "[NoDossier] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Etats_CodeEcran",
+                table: "Etats",
+                column: "CodeEcran",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Fluvials_CommandeId",
@@ -961,14 +1074,14 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_IncotermsModules_IncotermId",
-                table: "IncotermsModules",
+                name: "IX_IncotermsModeDeTransports_IncotermId",
+                table: "IncotermsModeDeTransports",
                 column: "IncotermId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_IncotermsModules_ModuleId",
-                table: "IncotermsModules",
-                column: "ModuleId");
+                name: "IX_IncotermsModeDeTransports_ModeDeTransportId",
+                table: "IncotermsModeDeTransports",
+                column: "ModeDeTransportId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_LignesCommandes_CommandeId",
@@ -992,8 +1105,8 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Modules_Code",
-                table: "Modules",
+                name: "IX_ModeDeTransports_Code",
+                table: "ModeDeTransports",
                 column: "Code",
                 unique: true);
 
@@ -1083,6 +1196,11 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 table: "UniteStatistiques",
                 column: "Code",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VisaDossiers_DossierId",
+                table: "VisaDossiers",
+                column: "DossierId");
         }
 
         /// <inheritdoc />
@@ -1104,10 +1222,16 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 name: "DivisionTariffaires");
 
             migrationBuilder.DropTable(
+                name: "Documents");
+
+            migrationBuilder.DropTable(
+                name: "Etats");
+
+            migrationBuilder.DropTable(
                 name: "Fluvials");
 
             migrationBuilder.DropTable(
-                name: "IncotermsModules");
+                name: "IncotermsModeDeTransports");
 
             migrationBuilder.DropTable(
                 name: "LignesCommandes");
@@ -1143,7 +1267,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 name: "TypeTransports");
 
             migrationBuilder.DropTable(
-                name: "UniteDeChargements");
+                name: "VisaDossiers");
 
             migrationBuilder.DropTable(
                 name: "CategoriesTarifaires");
@@ -1170,13 +1294,16 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                 name: "Incoterms");
 
             migrationBuilder.DropTable(
+                name: "UniteDeChargements");
+
+            migrationBuilder.DropTable(
                 name: "SectionTariffaires");
 
             migrationBuilder.DropTable(
                 name: "Departements");
 
             migrationBuilder.DropTable(
-                name: "Modules");
+                name: "ModeDeTransports");
 
             migrationBuilder.DropTable(
                 name: "Pays");

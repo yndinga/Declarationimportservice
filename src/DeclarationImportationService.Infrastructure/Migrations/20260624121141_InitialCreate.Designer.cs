@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DeclarationImportationService.Infrastructure.Migrations
 {
     [DbContext(typeof(DossierDbContext))]
-    [Migration("20260207184619_InitialCreate")]
+    [Migration("20260624121141_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -20,7 +20,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.10")
+                .HasAnnotation("ProductVersion", "10.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -47,7 +47,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -95,6 +95,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("Devise")
                         .HasColumnType("nvarchar(3)");
 
+                    b.Property<string>("DomicilAgence")
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<string>("DomicilBanque")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -125,7 +128,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<decimal?>("MasseNette")
                         .HasColumnType("decimal(18,5)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -147,6 +150,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("RelationsFournisseur")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UniteDeChargement")
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal?>("ValeurDevise")
                         .HasColumnType("decimal(18,5)");
@@ -173,7 +179,61 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
                     b.HasIndex("PaysProvenance");
 
+                    b.HasIndex("UniteDeChargement");
+
                     b.ToTable("Commandes", (string)null);
+                });
+
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Document", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CommandeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreerLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("CreerPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<Guid>("DossierId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("FileSize");
+
+                    b.Property<DateTime?>("ModifierLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("ModifierPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("ObjectKey");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommandeId");
+
+                    b.HasIndex("DossierId");
+
+                    b.ToTable("Documents", (string)null);
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Dossier", b =>
@@ -239,14 +299,15 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("ImportateurRaisonSociale")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<string>("ModeDeTransport")
+                        .HasColumnType("nvarchar(3)")
+                        .HasColumnName("ModeDeTransport");
+
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Module")
-                        .HasColumnType("nvarchar(3)");
 
                     b.Property<string>("NoDossier")
                         .HasMaxLength(50)
@@ -254,6 +315,19 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
                     b.Property<string>("NotifierSMS")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OCRE")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("PCRE")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Regime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<Guid>("Transitaire")
                         .HasColumnType("uniqueidentifier");
@@ -266,7 +340,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
                     b.HasIndex("ImportateurPays");
 
-                    b.HasIndex("Module");
+                    b.HasIndex("ModeDeTransport");
 
                     b.HasIndex("NoDossier")
                         .IsUnique()
@@ -298,7 +372,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -351,7 +425,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasColumnType("decimal(18,5)")
                         .HasColumnName("MasseNette");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -364,8 +438,10 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasColumnType("nvarchar(3)")
                         .HasColumnName("PaysOrigne");
 
-                    b.Property<long>("PositionTarifaire")
-                        .HasColumnType("bigint")
+                    b.Property<string>("PositionTarifaire")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)")
                         .HasColumnName("PositionTarifaire");
 
                     b.Property<decimal?>("PrixUnitaire")
@@ -418,7 +494,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -460,7 +536,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -509,7 +585,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -553,7 +629,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -576,8 +652,10 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid>("Organisation")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("Organisation")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Pays")
                         .IsRequired()
@@ -622,7 +700,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -663,7 +741,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -702,7 +780,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -741,7 +819,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -947,7 +1025,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -994,7 +1072,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1006,6 +1084,47 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("DivisionTariffaires");
+                });
+
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Etat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Actif")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CodeEcran")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreerLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("CreerPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifierLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("ModifierPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodeEcran")
+                        .IsUnique();
+
+                    b.ToTable("Etats");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Incoterm", b =>
@@ -1033,7 +1152,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1062,25 +1181,25 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<Guid>("IncotermId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<Guid>("ModeDeTransportId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("ModuleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("IncotermId");
 
-                    b.HasIndex("ModuleId");
+                    b.HasIndex("ModeDeTransportId");
 
-                    b.ToTable("IncotermsModules");
+                    b.ToTable("IncotermsModeDeTransports", (string)null);
                 });
 
-            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Module", b =>
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.ModeDeTransport", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1100,7 +1219,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1116,7 +1235,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Modules");
+                    b.ToTable("ModeDeTransports");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Pays", b =>
@@ -1139,7 +1258,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1178,7 +1297,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1220,8 +1339,8 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
 
                     b.Property<DateTime>("CreerLe")
                         .HasColumnType("datetime2(0)");
@@ -1234,7 +1353,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1275,7 +1394,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1314,7 +1433,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1358,7 +1477,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1397,7 +1516,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1429,7 +1548,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<Guid>("DeviseId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1480,7 +1599,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1517,7 +1636,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1556,7 +1675,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1595,7 +1714,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1629,7 +1748,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Property<string>("CreerPar")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifierLe")
+                    b.Property<DateTime?>("ModifierLe")
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("ModifierPar")
@@ -1645,6 +1764,55 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Routiers");
+                });
+
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.VisaDossier", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreerLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("CreerPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DossierId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Licence")
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifierLe")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("ModifierPar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Organisation")
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Partenaire")
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("VisaContenue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("VisaOK")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("DossierId");
+
+                    b.ToTable("VisaDossiers", (string)null);
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Aerien", b =>
@@ -1696,6 +1864,11 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasForeignKey("PaysProvenance")
                         .HasPrincipalKey("Code");
 
+                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.UniteDeChargement", "UniteDeChargementRef")
+                        .WithMany()
+                        .HasForeignKey("UniteDeChargement")
+                        .HasPrincipalKey("Code");
+
                     b.Navigation("BureauDouaneRef");
 
                     b.Navigation("DeviseRef");
@@ -1709,6 +1882,26 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Navigation("PaysDestinationRef");
 
                     b.Navigation("PaysProvenanceRef");
+
+                    b.Navigation("UniteDeChargementRef");
+                });
+
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.Document", b =>
+                {
+                    b.HasOne("DeclarationImportationService.Domain.Models.Commande", "Commande")
+                        .WithMany()
+                        .HasForeignKey("CommandeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DeclarationImportationService.Domain.Models.Dossier", "Dossier")
+                        .WithMany()
+                        .HasForeignKey("DossierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Commande");
+
+                    b.Navigation("Dossier");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Dossier", b =>
@@ -1728,9 +1921,9 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .HasForeignKey("ImportateurPays")
                         .HasPrincipalKey("Code");
 
-                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.Module", "ModuleRef")
+                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.ModeDeTransport", "ModeDeTransportRef")
                         .WithMany()
-                        .HasForeignKey("Module")
+                        .HasForeignKey("ModeDeTransport")
                         .HasPrincipalKey("Code");
 
                     b.Navigation("DepartementRef");
@@ -1739,7 +1932,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
                     b.Navigation("ImportateurPaysRef");
 
-                    b.Navigation("ModuleRef");
+                    b.Navigation("ModeDeTransportRef");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Fluvial", b =>
@@ -1800,7 +1993,7 @@ namespace DeclarationImportationService.Infrastructure.Migrations
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.BureauDouanes", b =>
                 {
-                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.Module", "Module")
+                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.ModeDeTransport", "Module")
                         .WithMany()
                         .HasForeignKey("ModuleId");
 
@@ -1833,15 +2026,15 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.Module", "Module")
+                    b.HasOne("DeclarationImportationService.Domain.Models.Referentiel.ModeDeTransport", "ModeDeTransport")
                         .WithMany()
-                        .HasForeignKey("ModuleId")
+                        .HasForeignKey("ModeDeTransportId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Incoterm");
 
-                    b.Navigation("Module");
+                    b.Navigation("ModeDeTransport");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Port", b =>
@@ -1879,6 +2072,17 @@ namespace DeclarationImportationService.Infrastructure.Migrations
                     b.Navigation("Commande");
                 });
 
+            modelBuilder.Entity("DeclarationImportationService.Domain.Models.VisaDossier", b =>
+                {
+                    b.HasOne("DeclarationImportationService.Domain.Models.Dossier", "Dossier")
+                        .WithMany("VisaDossiers")
+                        .HasForeignKey("DossierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dossier");
+                });
+
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Commande", b =>
                 {
                     b.Navigation("Aerien");
@@ -1895,6 +2099,8 @@ namespace DeclarationImportationService.Infrastructure.Migrations
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Dossier", b =>
                 {
                     b.Navigation("Commandes");
+
+                    b.Navigation("VisaDossiers");
                 });
 
             modelBuilder.Entity("DeclarationImportationService.Domain.Models.Referentiel.Incoterm", b =>

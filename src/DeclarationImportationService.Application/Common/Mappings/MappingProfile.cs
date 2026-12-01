@@ -14,7 +14,21 @@ public class MappingProfile : Profile
         ConfigureCommandeMappings();
         ConfigureLigneCommandeMappings();
         ConfigureTransportMappings();
-        ConfigureCommandeDetailMappings();
+        ConfigureDetailDtoToCommandeMapping();
+        ConfigureCommandeTransportOutputMappings();
+    }
+
+    private void ConfigureCommandeTransportOutputMappings()
+    {
+        CreateMap<Commande, CommandeDetailDto>()
+            .ForMember(dest => dest.LignesCommandes, opt => opt.MapFrom(src => src.LignesCommandes))
+            .ForMember(dest => dest.PortEmbarquement, opt => opt.MapFrom(src => src.Maritime != null ? src.Maritime.PortEmbarquement : null))
+            .ForMember(dest => dest.PortDebarquement, opt => opt.MapFrom(src => src.Maritime != null ? src.Maritime.PortDebarquement : null))
+            .ForMember(dest => dest.AeroportEmbarquement, opt => opt.MapFrom(src => src.Aerien != null ? src.Aerien.AeroportEmbarquement : null))
+            .ForMember(dest => dest.AeroportDebarquement, opt => opt.MapFrom(src => src.Aerien != null ? src.Aerien.AeroportDebarquement : null))
+            .ForMember(dest => dest.RouteNationale, opt => opt.MapFrom(src => src.Routier != null ? src.Routier.RouteNationale : null))
+            .ForMember(dest => dest.FleuveEmbarquement, opt => opt.MapFrom(src => src.Fluvial != null ? src.Fluvial.FleuveEmbarquement : null))
+            .ForMember(dest => dest.FleuveDebarquement, opt => opt.MapFrom(src => src.Fluvial != null ? src.Fluvial.FleuveDebarquement : null));
     }
 
     private void ConfigureDossierMappings()
@@ -35,18 +49,38 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.ExportateurCoordonnees, opt => opt.MapFrom(src => src.ExportateurCoordonnees))
             .ForMember(dest => dest.ExportateurRaisonSociale, opt => opt.MapFrom(src => src.ExportateurRaisonSociale))
             .ForMember(dest => dest.NotifierSMS, opt => opt.MapFrom(src => src.NotifierSMS))
+            .ForMember(dest => dest.Regime, opt => opt.MapFrom(src => src.Regime))
             .ForMember(dest => dest.Departement, opt => opt.MapFrom(src => src.Departement))
-            .ForMember(dest => dest.Module, opt => opt.MapFrom(src => src.Module));
+            .ForMember(dest => dest.ModeDeTransport, opt => opt.MapFrom(src => src.ModeDeTransport));
         CreateMap<Dossier, DossierDto>()
+            .ForMember(dest => dest.ModeDeTransportSecondaire, opt => opt.MapFrom(src =>
+                src.ModeSecondaire != null ? src.ModeSecondaire.CodeModeTransport : null))
             .ForMember(dest => dest.Transitaire, opt => opt.MapFrom(src => src.Transitaire));
         CreateMap<DossierDto, Dossier>()
-            .ForMember(dest => dest.Transitaire, opt => opt.MapFrom(src => src.Transitaire));
+            .ForMember(dest => dest.Multimodal, opt => opt.Ignore())
+            .ForMember(dest => dest.ModeSecondaire, opt => opt.Ignore())
+            .ForMember(dest => dest.Transitaire, opt => opt.MapFrom(src => src.Transitaire))
+            .ForMember(dest => dest.Commandes, opt => opt.Ignore());
     }
 
     private void ConfigureCommandeMappings()
     {
-        CreateMap<Commande, CommandeDto>();
-        CreateMap<CommandeDto, Commande>();
+        CreateMap<Commande, CommandeDto>()
+            .ForMember(dest => dest.LignesCommandes, opt => opt.MapFrom(src => src.LignesCommandes))
+            .ForMember(dest => dest.PortEmbarquement, opt => opt.MapFrom(src => src.Maritime != null ? src.Maritime.PortEmbarquement : null))
+            .ForMember(dest => dest.PortDebarquement, opt => opt.MapFrom(src => src.Maritime != null ? src.Maritime.PortDebarquement : null))
+            .ForMember(dest => dest.AeroportEmbarquement, opt => opt.MapFrom(src => src.Aerien != null ? src.Aerien.AeroportEmbarquement : null))
+            .ForMember(dest => dest.AeroportDebarquement, opt => opt.MapFrom(src => src.Aerien != null ? src.Aerien.AeroportDebarquement : null))
+            .ForMember(dest => dest.RouteNationale, opt => opt.MapFrom(src => src.Routier != null ? src.Routier.RouteNationale : null))
+            .ForMember(dest => dest.FleuveEmbarquement, opt => opt.MapFrom(src => src.Fluvial != null ? src.Fluvial.FleuveEmbarquement : null))
+            .ForMember(dest => dest.FleuveDebarquement, opt => opt.MapFrom(src => src.Fluvial != null ? src.Fluvial.FleuveDebarquement : null));
+        CreateMap<CommandeDto, Commande>()
+            .ForMember(dest => dest.Dossier, opt => opt.Ignore())
+            .ForMember(dest => dest.LignesCommandes, opt => opt.Ignore())
+            .ForMember(dest => dest.Maritime, opt => opt.Ignore())
+            .ForMember(dest => dest.Aerien, opt => opt.Ignore())
+            .ForMember(dest => dest.Routier, opt => opt.Ignore())
+            .ForMember(dest => dest.Fluvial, opt => opt.Ignore());
         CreateMap<CreateCommandeDto, CreateCommandeCommand>();
         CreateMap<UpdateCommandeDto, UpdateCommandeCommand>();
     }
@@ -94,6 +128,12 @@ public class MappingProfile : Profile
     private void ConfigureDetailDtoToCommandeMapping()
     {
         CreateMap<CommandeDetailDto, Commande>()
+            .ForMember(dest => dest.Dossier, opt => opt.Ignore())
+            .ForMember(dest => dest.LignesCommandes, opt => opt.Ignore())
+            .ForMember(dest => dest.Maritime, opt => opt.Ignore())
+            .ForMember(dest => dest.Aerien, opt => opt.Ignore())
+            .ForMember(dest => dest.Routier, opt => opt.Ignore())
+            .ForMember(dest => dest.Fluvial, opt => opt.Ignore())
             // Corriger ou supprimer les mappings problématiques ici si besoin
             ;
     }

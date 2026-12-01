@@ -129,7 +129,18 @@ public class DossierRepository : IDossierRepository
             throw new ArgumentNullException(nameof(dossier), "Le dossier ne peut pas être null");
         }
 
-        _context.Entry(dossier).State = EntityState.Modified;
+        var trackedDossier = _context.Sets.Dossiers.Local
+            .FirstOrDefault(item => item.ID == dossier.ID);
+
+        if (trackedDossier is not null && !ReferenceEquals(trackedDossier, dossier))
+        {
+            _context.Entry(trackedDossier).CurrentValues.SetValues(dossier);
+        }
+        else
+        {
+            _context.Entry(dossier).State = EntityState.Modified;
+        }
+
         await _context.SaveChangesAsync();
     }
 

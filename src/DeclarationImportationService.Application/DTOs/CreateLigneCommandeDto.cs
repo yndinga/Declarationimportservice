@@ -8,7 +8,8 @@ public class CreateLignesCommandeDto
     public Guid CommandeId { get; set; }
 
     [Required]
-    public long PositionTarifaire { get; set; }
+    [StringLength(11, MinimumLength = 11)]
+    public string PositionTarifaire { get; set; } = string.Empty;
 
     [Required]
     public string Designation { get; set; } = string.Empty;

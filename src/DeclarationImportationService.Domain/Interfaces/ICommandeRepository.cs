@@ -13,6 +13,7 @@ public interface ITransaction : IDisposable
 public interface ICommandeRepository
 {
     Task<Commande> GetByIdAsync(Guid id);
+    Task<Commande?> GetByIdNoTrackingAsync(Guid id);
     Task<Commande> GetByIdWithDetailsAsync(Guid id);
     Task<IEnumerable<Commande>> GetAllAsync();
     Task<Commande> AddAsync(Commande commande);
@@ -28,9 +29,12 @@ public interface ICommandeRepository
     Task<Commande> GetByNoCommandeAsync(string noCommande);
     Task<Commande> GetByDossierAsync(Guid dossierId);
     Task<LignesCommande> GetLigneCommandeByIdAsync(Guid id);
+    Task<LignesCommande?> GetLigneCommandeByIdNoTrackingAsync(Guid id);
     Task<LignesCommande> AddLigneCommandeAsync(LignesCommande ligneCommande);
     Task UpdateLigneCommandeAsync(LignesCommande ligneCommande);
     Task DeleteLigneCommandeAsync(Guid id);
+    Task RecalculateCommandeTotalsAsync(Guid commandeId);
+    Task ApplySubmissionCalculationsAsync(Guid dossierId);
     Task SaveChangesAsync();
 
     // Méthodes pour les types de transport

@@ -10,7 +10,10 @@ public static class InfrastructureServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContext<DossierDbContext>(options =>
+        services.AddHttpContextAccessor();
+        services.AddScoped<Application.Interfaces.ICurrentUserService, Services.CurrentUserService>();
+
+        services.AddDbContext<DossierDbContext>((sp, options) =>
             options.UseSqlServer(connectionString, sqlOptions =>
                 sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 3,

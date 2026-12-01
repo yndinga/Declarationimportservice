@@ -2,8 +2,10 @@
 using DeclarationImportationService.Application.DTOs;
 using DeclarationImportationService.Application.Interfaces;
 using DeclarationImportationService.Domain.Interfaces;
+using DeclarationImportationService.Domain.Constants;
 using DeclarationImportationService.Domain.Models;
 using DeclarationImportationService.Application.Commands;
+using DeclarationImportationService.Application.Common.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
@@ -16,22 +18,28 @@ namespace DeclarationImportationService.Application.Services
     public class LigneService : ILigneService
     {
         private readonly ICommandeRepository _repository;
+        private readonly IDossierRepository _dossierRepository;
+        private readonly IReferentielValidator _referentielValidator;
+        private readonly ICommandeCurrencyCalculationService _currencyCalculationService;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
-        private readonly ICurrencyConversionService _currencyService;
         private readonly ILogger<LigneService> _logger;
 
         public LigneService(
             ICommandeRepository repository, 
+            IDossierRepository dossierRepository,
+            IReferentielValidator referentielValidator,
+            ICommandeCurrencyCalculationService currencyCalculationService,
             IMapper mapper,
             IMediator mediator,
-            ICurrencyConversionService currencyService,
             ILogger<LigneService> logger)
         {
             _repository = repository;
+            _dossierRepository = dossierRepository;
+            _referentielValidator = referentielValidator;
+            _currencyCalculationService = currencyCalculationService;
             _mapper = mapper;
             _mediator = mediator;
-            _currencyService = currencyService;
             _logger = logger;
         }
 
@@ -58,68 +66,73 @@ namespace DeclarationImportationService.Application.Services
 
         public async Task<LignesCommandeDto> UpdateLigneCommandeAsync(LignesCommandeDto ligneDto)
         {
-            // Récupérer la ligne existante pour obtenir le CommandeId
-            var existingLigne = await _repository.GetLigneCommandeByIdAsync(ligneDto.ID);
+            // Lire sans tracking pour éviter deux instances LignesCommande avec le même ID dans le DbContext.
+            var existingLigne = await _repository.GetLigneCommandeByIdNoTrackingAsync(ligneDto.ID);
             if (existingLigne == null)
             {
                 throw new DeclarationImportationService.Application.Common.Exceptions.NotFoundException($"Ligne de commande non trouvée avec l'ID : {ligneDto.ID}");
             }
 
-            // Récupérer la commande parente pour obtenir le code de la devise
-            var commande = await _repository.GetByIdWithDetailsAsync(existingLigne.CommandeId);
+            // Récupérer la commande parente sans tracking et sans sa collection LignesCommandes.
+            var commandeId = ligneDto.CommandeId != Guid.Empty ? ligneDto.CommandeId : existingLigne.CommandeId;
+            var commande = await _repository.GetByIdNoTrackingAsync(commandeId);
             if (commande == null)
             {
-                throw new DeclarationImportationService.Application.Common.Exceptions.NotFoundException($"Commande non trouvée avec l'ID : {existingLigne.CommandeId}");
+                throw new DeclarationImportationService.Application.Common.Exceptions.NotFoundException($"Commande non trouvée avec l'ID : {commandeId}");
             }
 
-            var ligne = _mapper.Map<LignesCommande>(ligneDto);
-
-            // ========== RECALCUL DE ValeurFCFA ==========
-            // Si ValeurDevise a changé ou si la devise de la commande a changé, recalculer ValeurFCFA
-            // Flux identique à la création :
-            // 1. Utiliser le CODE de la devise de la Commande parente (commande.Devise)
-            // 2. Le service de conversion traduit le code en DeviseId et cherche dans TauxDeChange
-            // 3. Le service retourne le taux le plus récent (ValideDe <= DateActuelle)
-            // 4. Calculer : ValeurFCFA = ValeurDevise * TauxDeChange
-            if (ligne.ValeurDevise.HasValue && ligne.ValeurDevise.Value > 0)
+            var dossier = await _dossierRepository.GetByIdAsync(commande.DossierId);
+            if (dossier != null && (dossier.Etat == DossierEtatCodes.SoumisLegacy || dossier.Etat == DossierEtatCodes.ModificationSoumiseLegacy))
             {
-                try
-                {
-                    var codeDevise = commande.Devise;
-                    var valeurFCFA = await _currencyService.CalculateValeurFCFAAsync(
-                        codeDevise,
-                        ligne.ValeurDevise.Value
-                    );
-                    ligne.ValeurFCFA = valeurFCFA;
-                    _logger.LogInformation(
-                        "ValeurFCFA recalculée pour la ligne {LigneId}: {ValeurDevise} {CodeDevise} = {ValeurFCFA} FCFA",
-                        ligne.ID,
-                        ligne.ValeurDevise.Value,
-                        codeDevise,
-                        valeurFCFA
-                    );
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex,
-                        "Erreur lors du recalcul de ValeurFCFA pour la devise {CodeDevise}. La ligne sera mise à jour sans ValeurFCFA.",
-                        commande.Devise);
-                    // Continuer sans ValeurFCFA pour ne pas bloquer la mise à jour
-                    ligne.ValeurFCFA = null;
-                }
+                throw new InvalidOperationException("Ce dossier est deja soumis. Impossible de modifier les lignes de commande.");
+            }
+
+            var positionTarifaireChanged = !string.Equals(
+                (ligneDto.PositionTarifaire ?? string.Empty).Trim(),
+                (existingLigne.PositionTarifaire ?? string.Empty).Trim(),
+                StringComparison.OrdinalIgnoreCase);
+
+            if (positionTarifaireChanged)
+            {
+                await ValidateAndApplyPositionTarifaireAsync(ligneDto, dossier?.Regime);
             }
             else
             {
-                // Si ValeurDevise est null ou 0, mettre ValeurFCFA à null
-                ligne.ValeurFCFA = null;
+                ligneDto.PositionTarifaire = existingLigne.PositionTarifaire;
+                ligneDto.UniteStatistique = existingLigne.UniteStatistique;
             }
 
-            await _repository.UpdateLigneCommandeAsync(ligne);
+            ligneDto.ValeurFCFA = await _currencyCalculationService.CalculateAmountAsync(
+                commande.Devise,
+                ligneDto.ValeurDevise);
 
-            // Les totaux de la commande (MasseBrute, MasseNette, ValeurDevise, ValeurFCFA, Volume) 
-            // sont calculés automatiquement par le trigger SQL trg_UpdateCommandeTotals
+            var updatedLigne = new LignesCommande
+            {
+                ID = existingLigne.ID,
+                NoLigne = existingLigne.NoLigne,
+                CommandeId = commandeId,
+                PositionTarifaire = ligneDto.PositionTarifaire,
+                Designation = ligneDto.Designation,
+                Marque = ligneDto.Marque,
+                Colisage = ligneDto.Colisage,
+                MasseBrute = ligneDto.MasseBrute,
+                MasseNette = ligneDto.MasseNette,
+                Volume = ligneDto.Volume,
+                Quantite = ligneDto.Quantite,
+                PrixUnitaire = ligneDto.PrixUnitaire,
+                ValeurDevise = ligneDto.ValeurDevise,
+                ValeurFCFA = ligneDto.ValeurFCFA,
+                UniteStatistique = ligneDto.UniteStatistique,
+                PaysOrigine = ligneDto.PaysOrigine,
+                CreerLe = existingLigne.CreerLe,
+                CreerPar = existingLigne.CreerPar,
+                ModifierLe = DateTime.Now,
+                ModifierPar = existingLigne.ModifierPar
+            };
 
-            return _mapper.Map<LignesCommandeDto>(ligne);
+            await _repository.UpdateLigneCommandeAsync(updatedLigne);
+
+            return _mapper.Map<LignesCommandeDto>(updatedLigne);
         }
 
         public async Task DeleteLigneCommandeAsync(Guid id)
@@ -133,9 +146,66 @@ namespace DeclarationImportationService.Application.Services
 
             // Supprimer la ligne
             await _repository.DeleteLigneCommandeAsync(id);
+        }
 
-            // Les totaux de la commande sont calculés automatiquement par le trigger SQL
-            // Pas besoin de recalculer manuellement
+        private async Task ValidateAndApplyPositionTarifaireAsync(
+            LignesCommandeDto ligneDto,
+            string? dossierRegime,
+            bool validateUnitCompatibility = true)
+        {
+            ligneDto.PositionTarifaire = ligneDto.PositionTarifaire?.Trim() ?? string.Empty;
+            if (ligneDto.PositionTarifaire.Length != 11)
+            {
+                throw new ValidationException("La position tarifaire doit contenir exactement 11 caracteres.");
+            }
+
+            var position = await _referentielValidator.GetPositionTarifaireInfoAsync(ligneDto.PositionTarifaire);
+            if (position == null)
+            {
+                throw new ValidationException($"La position tarifaire '{ligneDto.PositionTarifaire}' n'existe pas dans le referentiel.");
+            }
+
+            EnsurePositionCompatibleWithRegime(ligneDto.PositionTarifaire, position.Regime, dossierRegime);
+
+            if (string.IsNullOrWhiteSpace(position.UniteStatistiqueCode))
+            {
+                throw new ValidationException($"La position tarifaire '{ligneDto.PositionTarifaire}' n'a pas d'unite statistique rattachee.");
+            }
+
+            var expectedUnit = position.UniteStatistiqueCode.Trim().ToUpperInvariant();
+            var receivedUnit = ligneDto.UniteStatistique?.Trim().ToUpperInvariant();
+
+            if (validateUnitCompatibility && !string.IsNullOrWhiteSpace(receivedUnit) && receivedUnit != expectedUnit)
+            {
+                throw new ValidationException($"L'unite statistique '{ligneDto.UniteStatistique}' ne correspond pas a la position tarifaire '{ligneDto.PositionTarifaire}'. Unite attendue : '{expectedUnit}'.");
+            }
+
+            ligneDto.UniteStatistique = expectedUnit;
+        }
+
+        private static void EnsurePositionCompatibleWithRegime(string code, string? positionRegime, string? dossierRegime)
+        {
+            var regime = dossierRegime?.Trim().ToUpperInvariant();
+            if (regime != "DI")
+            {
+                return;
+            }
+
+            var positionRegimes = (positionRegime ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(value => value.ToUpperInvariant());
+
+            if (!positionRegimes.Contains("DI"))
+            {
+                throw new ValidationException($"La position tarifaire '{code}' n'est pas autorisee pour une declaration DI.");
+            }
         }
     }
 }
+
+
+
+
+
+
+

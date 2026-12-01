@@ -7,7 +7,7 @@ namespace DeclarationImportationService.Application.DTOs
         public Guid ID { get; set; }
         public Guid CommandeId { get; set; }
         public int NoLigne { get; set; }
-        public long PositionTarifaire { get; set; }
+        public string PositionTarifaire { get; set; } = string.Empty;
         public string Designation { get; set; } = null!;
         public string Marque { get; set; } = null!;
         public string Colisage { get; set; } = null!;

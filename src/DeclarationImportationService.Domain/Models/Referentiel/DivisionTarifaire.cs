@@ -4,7 +4,7 @@ using DeclarationImportationService.Domain.Commons;
 
 namespace DeclarationImportationService.Domain.Models.Referentiel;
 
-[Table("DivisionTariffaires")]
+[Table("DivisionTarifaires")]
 public class DivisionTarifaire : BaseModel
 {
     [Key]

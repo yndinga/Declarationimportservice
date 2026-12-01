@@ -2,6 +2,7 @@ namespace DeclarationImportationService.Application.Commands;
 
 using DeclarationImportationService.Application.Common.Interfaces;
 using DeclarationImportationService.Application.Common.Exceptions;
+using DeclarationImportationService.Application.Interfaces;
 using DeclarationImportationService.Domain.Interfaces;
 using DeclarationImportationService.Domain.Models;
 using AutoMapper;
@@ -15,6 +16,7 @@ public class CreateCommandeCommandHandler : ICommandHandler<CreateCommandeComman
     private readonly IDossierRepository _dossierRepository;
     private readonly IDeviseRepository _deviseRepository;
     private readonly IIncotermRepository _incotermRepository;
+    private readonly ICommandeCurrencyCalculationService _currencyCalculationService;
     private readonly IMapper _mapper;
 
     public CreateCommandeCommandHandler(
@@ -22,12 +24,14 @@ public class CreateCommandeCommandHandler : ICommandHandler<CreateCommandeComman
         IDossierRepository dossierRepository,
         IDeviseRepository deviseRepository,
         IIncotermRepository incotermRepository,
+        ICommandeCurrencyCalculationService currencyCalculationService,
         IMapper mapper)
     {
         _repository = repository;
         _dossierRepository = dossierRepository;
         _deviseRepository = deviseRepository;
         _incotermRepository = incotermRepository;
+        _currencyCalculationService = currencyCalculationService;
         _mapper = mapper;
     }
 
@@ -82,6 +86,11 @@ public class CreateCommandeCommandHandler : ICommandHandler<CreateCommandeComman
             var commande = _mapper.Map<Commande>(command);
             if (commande == null)
                 throw new MappingException("Erreur lors du mapping de la commande");
+
+            if (commande.ID == Guid.Empty)
+                commande.ID = Guid.NewGuid();
+
+            await _currencyCalculationService.ApplyAsync(commande, cancellationToken);
 
             Console.WriteLine("Mapping de la commande effectué");
 

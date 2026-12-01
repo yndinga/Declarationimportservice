@@ -6,7 +6,7 @@ using DeclarationImportationService.Domain.Enums;
 public class CreateDossierDto
 {
     // Transitaire
-    public Guid Transitaire { get; set; }
+    public string? Transitaire { get; set; }
     // Importateur
     public string? ImportateurNom { get; set; }
     public string? ImportateurAdresse { get; set; }
@@ -23,6 +23,8 @@ public class CreateDossierDto
     public string? ExportateurCoordonnees { get; set; }
     public string? ExportateurRaisonSociale { get; set; }
     public string? NotifierSMS { get; set; }
+    public string? Regime { get; set; }
     public string? Departement { get; set; }
-    public string? Module { get; set; }
+    public string? ModeDeTransport { get; set; }
+    public string? ModeDeTransportSecondaire { get; set; }
 } 

@@ -16,7 +16,9 @@ public class CreateCommandeCommand : ICommand<Guid>
     public required string DestinationFinale { get; set; }
     public required string RelationsFournisseur { get; set; }
     public required string BureauDouane { get; set; }
+    public string? UniteDeChargement { get; set; }
     public required string MotifTransaction { get; set; }
+    public string? ModalitesPaiement { get; set; }
     public required string EcheanceTransfert { get; set; }
     public required string DomicilBanque { get; set; }
     public required string DomicilAgence { get; set; }
@@ -24,7 +26,7 @@ public class CreateCommandeCommand : ICommand<Guid>
     public decimal? FretDevise { get; set; }
     public decimal? FretFCFA { get; set; }
     public decimal? AssuranceDevise { get; set; }
-    public long? AssuranceFCFA { get; set; }
+    public decimal? AssuranceFCFA { get; set; }
     public decimal? AutresChargesDevise { get; set; }
     public decimal? AutresChargesFCFA { get; set; }
     public string? IncotermLignes { get; set; }

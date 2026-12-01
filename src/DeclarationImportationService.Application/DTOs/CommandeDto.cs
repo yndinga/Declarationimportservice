@@ -41,8 +41,12 @@ public class CommandeDto
     [Required(ErrorMessage = "Le bureau de douanes est requis.")]
     public string BureauDouane { get; set; } = null!;
 
+    public string? UniteDeChargement { get; set; }
+
     [Required(ErrorMessage = "Le motif de transaction est requis.")]
     public string MotifTransaction { get; set; } = default!;
+
+    public string? ModalitesPaiement { get; set; }
 
     [Required(ErrorMessage = "L'échéance du transfert est requise.")]
     public string EcheanceTransfert { get; set; } = default!;
@@ -60,20 +64,20 @@ public class CommandeDto
     [Range(0, double.MaxValue, ErrorMessage = "Le montant du fret en devise doit être positif.")]
     public decimal? FretDevise { get; set; }
 
-    [Range(0, long.MaxValue, ErrorMessage = "Le montant du fret en FCFA doit être positif.")]
-    public long? FretFCFA { get; set; }
+    [Range(0, double.MaxValue, ErrorMessage = "Le montant du fret en FCFA doit être positif.")]
+    public decimal? FretFCFA { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "Le montant de l'assurance en devise doit être positif.")]
     public decimal? AssuranceDevise { get; set; }
 
-    [Range(0, long.MaxValue, ErrorMessage = "Le montant de l'assurance en FCFA doit être positif.")]
-    public long? AssuranceFCFA { get; set; }
+    [Range(0, double.MaxValue, ErrorMessage = "Le montant de l'assurance en FCFA doit être positif.")]
+    public decimal? AssuranceFCFA { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "Le montant des autres charges en devise doit être positif.")]
     public decimal? AutresChargesDevise { get; set; }
 
-    [Range(0, long.MaxValue, ErrorMessage = "Le montant des autres charges en FCFA doit être positif.")]
-    public long? AutresChargesFCFA { get; set; }
+    [Range(0, double.MaxValue, ErrorMessage = "Le montant des autres charges en FCFA doit être positif.")]
+    public decimal? AutresChargesFCFA { get; set; }
 
     public string? IncotermLignes { get; set; }
 
