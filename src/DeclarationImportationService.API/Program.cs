@@ -25,8 +25,10 @@ using DeclarationImportationService.Domain.Models;
 using DeclarationImportationService.Domain.Constants;
 using Microsoft.AspNetCore.Http.Json;
 using System.Net.Http.Json;
+using DeclarationImportationService.API.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<DeclarationPdfDocument>();
 Debug.WriteLine("Starting configuration...");
 Console.WriteLine("Starting configuration...");
 
@@ -133,6 +135,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors("AllowAllOrigins"); // Utiliser la politique CORS
+app.MapDeclarationPdf();
 
 // Enregistrer le service auprÃƒÂ¨s de Consul
 app.UseConsulServiceDiscovery();

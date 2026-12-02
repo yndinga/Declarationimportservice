@@ -23,6 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           cp -R DeclarationImportationService/.ci/ReferentielService ReferentielService
+          docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test DeclarationImportationService/Pdf.Tests/DeclarationPdf.Tests.csproj -c Release --verbosity minimal
           printf '**/.git\n**/bin\n**/obj\n**/*.user\n**/*.bak\n' > .dockerignore
           docker build --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.revision=$GITHUB_SHA" -f DeclarationImportationService/Dockerfile -t ghcr.io/yndinga/declarationimportservice:latest .
       - name: Publier l'image
